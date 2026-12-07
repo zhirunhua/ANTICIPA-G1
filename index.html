@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANTICIPA · Prototipo</title>
+<style>
+:root{--marca:#2449A8;--marca-p:#1C3A87;--marca-s:#E9EEFA;--texto:#1C2430;--texto-2:#4A5260;--fondo:#F7F6F3;--borde:#E3E1DC;--ambar:#8A5300;--ambar-s:#F8E2A0;
+--sombra:0 8px 24px rgba(28,36,48,.05),0 1px 2px rgba(28,36,48,.04)}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--fondo);color:var(--texto);font:17px/1.5 Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:48px 16px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;letter-spacing:.06em;color:var(--marca)}
+.logo span{width:44px;height:44px;border-radius:12px;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center}
+.logo svg{width:26px;height:26px}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.15;text-align:center}
+.puertas{display:grid;grid-template-columns:repeat(2,280px);gap:24px}
+.puerta{display:flex;flex-direction:column;align-items:center;gap:14px;background:#fff;border-radius:24px;padding:36px 24px 28px;box-shadow:var(--sombra);text-decoration:none;color:inherit;outline:1px solid var(--borde);outline-offset:-1px;transition:transform .15s,outline-color .15s}
+.puerta:hover{transform:translateY(-2px);outline:3px solid #9DB2F0;outline-offset:-3px}
+.puerta:focus-visible{outline:3px solid var(--marca);outline-offset:3px}
+.av{width:80px;height:80px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px}
+.av.j{background:var(--marca-s);color:var(--marca)}
+.av.l{background:var(--ambar-s);color:var(--ambar)}
+.puerta b{font-size:22px}
+.puerta small{font-size:16px;color:var(--texto-2);margin-top:-8px}
+.entrar{margin-top:10px;height:48px;padding:0 24px;border-radius:999px;background:var(--marca);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.puerta:hover .entrar{background:var(--marca-p)}
+.entrar svg{width:18px;height:18px}
+footer{text-align:center;font-size:12px;color:#8A909A;padding:16px}
+@media (max-width:640px){.puertas{grid-template-columns:minmax(0,320px)}}
+@media (prefers-reduced-motion:reduce){.puerta{transition:none}.puerta:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>ANTICIPA</div>
+  <h1>¿Cómo quieres entrar?</h1>
+  <section class="puertas" aria-label="Interfaces del prototipo">
+    <a class="puerta" href="mediador.html">
+      <span class="av j">JR</span><b>Mediador</b><small>Javier, educador</small>
+      <span class="entrar">Entrar<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="puerta" href="lucia.html">
+      <span class="av l">L</span><b>Persona con DI</b><small>Lucía</small>
+      <span class="entrar">Entrar<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+  </section>
+</main>
+<footer>Pictogramas: Sergio Palao. Origen: ARASAAC (arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón.</footer>
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANTICIPA · Interfaz de Lucía (prototipo)</title>
+<style>
+:root{
+  --marca:#2449A8;--marca-pulsado:#1C3A87;--marca-suave:#E9EEFA;
+  --texto:#1C2430;--texto-2:#4A5260;--sobre-marca:#FFFFFF;
+  --fondo:#F7F6F3;--superficie:#FFFFFF;--desactivado:#ECEBE7;
+  --borde-sutil:#E3E1DC;--borde-control:#7A8494;
+  --ok:#1E7B34;--ok-medio:#B3D1BC;--ok-suave:#E6F4EA;
+  --cambio:#B42318;--cambio-medio:#FCE4E2;
+  --pendiente:#DFDFE3;--nosabe:#5B6575;--nosabe-suave:#EEF0F3;
+  --ahora:#FFE55C;--ahora-suave:#F8E2A0;--ambar:#8A5300;--ambar-suave:#FFF3DC;
+  --sombra:0 8px 24px rgba(28,36,48,.05),0 1px 2px rgba(28,36,48,.04);
+  --sombra-flot:0 4px 16px rgba(0,0,0,.08);
+  --f:Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#1E2025;font-family:var(--f);color:var(--texto);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--marca);outline-offset:3px}
+svg{flex:none}
+
+/* dispositivo 1280x800 escalado para caber */
+#escala{width:1280px;height:800px;transform-origin:top left}
+#tableta{width:1280px;height:800px;background:var(--fondo);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#pantalla{position:absolute;inset:0;padding:28px 40px;display:flex;flex-direction:column;gap:24px}
+.entra{animation:entra .28s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.entra{animation:none}}
+
+/* cabecera */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:none}
+.cab-izq{display:flex;align-items:center;gap:24px}
+.titulo{font-size:36px;line-height:44px;font-weight:700}
+.subtitulo{font-size:22px;line-height:30px;color:var(--texto-2)}
+
+/* botones */
+.btn{height:64px;padding:0 32px;border-radius:999px;font-size:22px;display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:transform .12s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-pri{background:var(--marca);color:#fff}
+.btn-pri:active{background:var(--marca-pulsado)}
+.btn-sec{background:var(--superficie);color:var(--marca);box-shadow:var(--sombra);outline:1px solid var(--borde-sutil);outline-offset:-1px}
+.btn-ton{background:var(--marca-suave);color:var(--marca)}
+.btn-ancho{flex:1}
+.btn[disabled]{background:var(--desactivado);color:#8A909A;box-shadow:none;outline:none;cursor:default}
+
+/* paneles */
+.panel{background:var(--superficie);border-radius:24px;box-shadow:var(--sombra)}
+.acciones{display:flex;gap:24px;flex:none}
+.acciones .btn-sec,.acciones .btn-pri{min-width:260px}
+
+/* pictograma (provisional hasta ARASAAC) */
+.picto{width:64px;height:64px;border-radius:999px;background:var(--fondo);display:flex;align-items:center;justify-content:center;flex:none}
+.picto svg{width:32px;height:32px}
+
+/* INICIO */
+.ini-evento{display:flex;gap:32px;padding:24px;align-items:center}
+.ini-foto{flex:1;height:250px;border-radius:16px;overflow:hidden}
+.ini-desc{flex:1;display:flex;flex-direction:column;gap:14px}
+.ini-evento h2{font-size:36px;font-weight:700;line-height:44px}
+.dato{display:flex;align-items:center;gap:16px;font-size:22px;line-height:30px}
+.faltan{display:inline-flex;align-items:center;gap:12px;background:var(--ahora-suave);border-radius:999px;padding:8px 20px;font-size:22px;font-weight:700;margin-top:8px}
+.aviso{display:flex;align-items:center;gap:20px;padding:16px 24px;border-radius:24px;background:var(--cambio-medio);box-shadow:var(--sombra-flot);text-align:left;width:100%}
+.aviso .circ{width:56px;height:56px;border-radius:999px;background:var(--cambio);color:#fff;display:flex;align-items:center;justify-content:center}
+.aviso strong{font-size:22px;display:block}
+.aviso span{font-size:22px;color:var(--texto)}
+.menu4{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;flex:1}
+.menu4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:26px}
+.menu4 .ico{width:96px;height:96px;border-radius:999px;background:var(--marca-suave);color:var(--marca);display:flex;align-items:center;justify-content:center}
+.menu4 .ico svg{width:48px;height:48px}
+
+/* PLAN GENERAL */
+.lista{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.fila-paso{flex:1;display:flex;align-items:center;gap:24px;padding:0 28px;border-radius:24px;background:var(--superficie);box-shadow:var(--sombra);text-align:left;min-height:0;transition:transform .12s}
+.fila-paso:active{transform:scale(.99)}
+.fila-paso .marca{width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:none}
+.fila-paso .marca svg{width:30px;height:30px}
+.fila-paso .nombre{font-size:24px;line-height:30px;flex:1}
+.fila-paso .hora{font-size:22px;color:var(--texto-2)}
+.fila-paso .etq{font-size:20px;font-weight:700;padding:6px 16px;border-radius:999px}
+.fila-paso.hecho{background:var(--ok-medio)}
+.fila-paso.hecho .marca{background:var(--ok);color:#fff}
+.fila-paso.hecho .hora{color:var(--texto)}
+.fila-paso.ahora{background:var(--superficie);box-shadow:inset 0 0 0 3px var(--ahora),var(--sombra)}
+.fila-paso.ahora .nombre{font-weight:700}
+.fila-paso.ahora .etq{background:var(--ahora-suave)}
+.fila-paso.cambio{background:var(--superficie);box-shadow:inset 0 0 0 3px var(--cambio),var(--sombra)}
+.fila-paso.cambio .marca{background:var(--cambio-medio);color:var(--cambio);box-shadow:inset 0 0 0 3px var(--cambio)}
+.fila-paso.cambio .etq{background:var(--cambio-medio);color:var(--cambio)}
+.fila-paso.pend .marca{background:var(--pendiente);color:var(--texto-2)}
+
+
+/* Mi plan como tabla */
+.tabla{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.tabla-cab,.fila-paso{display:grid !important;grid-template-columns:240px 1fr 220px;align-items:center;gap:24px}
+.tabla-cab{padding:0 28px;font-size:20px;font-weight:700;color:var(--texto-2);flex:none}
+.c-hora{font-size:22px;color:var(--texto-2)}
+.c-act{display:flex;align-items:center;gap:20px;min-width:0}
+.c-est{justify-self:start}
+.fila-paso .etq{display:inline-flex;align-items:center;gap:8px;background:var(--pendiente);color:var(--texto)}
+.fila-paso .etq svg{width:20px;height:20px}
+.fila-paso.hecho .etq{background:#fff;color:var(--ok)}
+.fila-paso.hecho .c-hora{color:var(--texto)}
+.fila-paso.ahora .etq{background:var(--ahora-suave)}
+
+/* UN PASO */
+.heroe{flex:1;display:flex;gap:40px;padding:28px;min-height:0}
+.heroe-foto{flex:1.15;border-radius:16px;overflow:hidden;min-height:0;position:relative}
+.heroe-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.ilus{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.ilus svg.grande{width:180px;height:180px}
+.heroe-info{flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.estado{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border-radius:999px;font-size:22px;font-weight:700}
+.heroe-info h2{font-size:48px;line-height:58px;font-weight:700}
+.heroe-info .hora{display:flex;align-items:center;gap:16px;font-size:28px}
+
+/* QUÉ LLEVO */
+.progreso{display:flex;align-items:center;gap:24px;font-size:22px}
+.barra{flex:1;height:16px;border-radius:999px;background:var(--desactivado);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s}
+.cosas{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;align-content:start}
+.cosa{display:flex;align-items:center;gap:20px;padding:20px 24px;border-radius:24px;background:var(--superficie);box-shadow:var(--sombra);font-size:24px;text-align:left}
+.cosa .cas{width:48px;height:48px;border-radius:12px;box-shadow:inset 0 0 0 3px var(--borde-control);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.cosa.ok{background:var(--ok-medio)}
+.cosa.ok .cas{background:var(--ok);box-shadow:none}
+
+/* AVISO DE CAMBIO */
+.cambio-box{flex:1;display:flex;flex-direction:column;justify-content:center;gap:32px;padding:40px}
+.cambio-tit{display:flex;align-items:center;gap:20px;font-size:36px;font-weight:700;color:var(--cambio)}
+.cambio-tit .circ{width:64px;height:64px;border-radius:999px;background:var(--cambio);color:#fff;display:flex;align-items:center;justify-content:center}
+.antes-ahora{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:center}
+.caja{border-radius:24px;padding:28px;display:flex;align-items:center;gap:20px}
+.caja small{display:block;font-size:22px;color:var(--texto-2);margin-bottom:4px}
+.caja b{font-size:32px;line-height:40px;font-weight:400}
+.caja.antes{background:var(--desactivado)}
+.caja.antes b{text-decoration:line-through;color:var(--texto-2)}
+.caja.nueva{background:var(--superficie);box-shadow:inset 0 0 0 3px var(--cambio)}
+.caja.nueva b{font-weight:700}
+
+/* CUÉNTANOS */
+.pregunta-g{font-size:36px;line-height:44px;font-weight:700}
+.caras{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;flex:1}
+.cara{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-size:26px;border-radius:24px;background:var(--superficie);box-shadow:var(--sombra)}
+.cara svg{width:120px;height:120px}
+.cara.sel{background:var(--marca-suave);box-shadow:inset 0 0 0 3px var(--marca)}
+.opciones-saber{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;align-content:start}
+.op{display:flex;align-items:center;gap:20px;padding:24px;border-radius:24px;background:var(--superficie);box-shadow:var(--sombra);font-size:24px;text-align:left}
+.op.sel{background:var(--marca-suave);box-shadow:inset 0 0 0 3px var(--marca)}
+.gracias{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+.gracias .circ{width:120px;height:120px;border-radius:999px;background:var(--ok-medio);color:var(--ok);display:flex;align-items:center;justify-content:center}
+
+/* PREGUNTAR */
+.preg{flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:28px;min-height:0}
+.temas{padding:24px;display:flex;flex-direction:column;gap:16px}
+.temas h3,.preg-paso h3{font-size:24px;font-weight:700}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:1}
+.tema{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:20px;background:var(--fondo);font-size:22px}
+.tema svg{width:40px;height:40px;color:var(--marca)}
+.tema:active{background:var(--marca-suave)}
+.preg-paso{background:var(--ahora-suave);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.paso-grande{display:flex;align-items:center;gap:20px}
+.paso-grande .star{width:80px;height:80px;border-radius:999px;background:var(--superficie);display:flex;align-items:center;justify-content:center}
+.paso-grande .star svg{width:48px;height:48px}
+.paso-grande b{font-size:44px;line-height:52px}
+.paso-grande small{display:block;font-size:22px;color:var(--texto)}
+.q{display:flex;align-items:center;gap:16px;background:var(--superficie);border-radius:20px;padding:16px 20px;font-size:24px;text-align:left}
+.q .flecha{margin-left:auto;color:var(--marca)}
+.propia{display:flex;gap:16px;flex:none}
+.escribir{display:none;gap:16px;align-items:center}
+.escribir.abierto{display:flex}
+.escribir input{flex:1;height:64px;border-radius:999px;border:2px solid var(--borde-control);padding:0 28px;font:inherit;font-size:22px}
+.escribir input:focus{outline:none;border-color:var(--marca)}
+
+/* RESPUESTA */
+.la-pregunta{display:flex;align-items:center;gap:20px;font-size:36px;line-height:44px;font-weight:700}
+.respuesta{flex:1;display:flex;align-items:center;gap:40px;padding:40px}
+.respuesta .picto-r{width:180px;height:180px;border-radius:999px;background:var(--fondo);display:flex;align-items:center;justify-content:center;flex:none}
+.respuesta .picto-r svg{width:96px;height:96px}
+.respuesta .txt{display:flex;flex-direction:column;gap:20px;flex:1}
+.respuesta p{font-size:32px;line-height:46px}
+.dificil{border:none;background:none;font:inherit;color:var(--marca);text-decoration:underline dotted 2px;text-underline-offset:6px;padding:0;cursor:pointer}
+.explica{display:none;align-items:center;gap:16px;background:var(--marca-suave);border-radius:20px;padding:16px 20px;font-size:22px;line-height:30px}
+.explica.abierto{display:flex}
+.sello{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:8px 18px;font-size:22px}
+.sello.seguro{background:var(--ok-suave);color:var(--ok)}
+.sello.puede{background:var(--ambar-suave);color:var(--ambar)}
+.fuente{align-self:flex-start}
+.origen{display:none;border-radius:20px;background:var(--fondo);padding:16px 20px;font-size:22px;line-height:30px}
+.origen.abierto{display:block}
+.origen mark{background:var(--ahora);padding:0 4px}
+.nolose{flex:1;display:flex;align-items:center;justify-content:center;gap:32px;padding:40px}
+.nolose .circ{width:140px;height:140px;border-radius:999px;background:var(--nosabe-suave);color:var(--nosabe);display:flex;align-items:center;justify-content:center}
+.nolose b{font-size:56px}
+
+
+/* resaltado al pasar el ratón: azul claro */
+
+  .menu4 button:hover,.tema:hover,.q:hover,.op:not(.sel):hover,.cara:not(.sel):hover,.cosa:not(.ok):hover,.fila-paso.pend:hover,.btn-sec:not([disabled]):hover,.aviso:hover,.rapida:hover{background:var(--marca-suave)}
+  .menu4 button:hover .ico{background:#fff}
+  .fila-paso.hecho:hover,.fila-paso.ahora:hover,.fila-paso.cambio:hover,.cosa.ok:hover,.cara.sel:hover,.op.sel:hover,.preg-paso .q:hover{outline:3px solid #9DB2F0;outline-offset:2px}
+  .btn-pri:not([disabled]):hover{background:var(--marca-pulsado)}
+  .btn-ton:not([disabled]):hover{background:#D9E2F7}
+  .dificil:hover{background:var(--marca-suave);border-radius:6px}
+
+/* ayuda: hablar con el mediador */
+#velo{position:absolute;inset:0;background:rgba(28,36,48,.18);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#velo.ver{opacity:1;pointer-events:auto}
+#chat{position:absolute;top:24px;right:24px;bottom:24px;width:460px;background:var(--superficie);border-radius:24px;box-shadow:0 12px 40px rgba(28,36,48,.18);display:flex;flex-direction:column;z-index:10;transform:translateX(30px);opacity:0;pointer-events:none;transition:transform .25s ease-out,opacity .2s}
+#chat.ver{transform:none;opacity:1;pointer-events:auto}
+.chat-cab{display:flex;align-items:center;gap:16px;padding:20px 20px 16px 24px;border-bottom:1px solid var(--borde-sutil)}
+.avatar{width:56px;height:56px;border-radius:999px;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:none}
+.chat-cab b{font-size:24px;display:block}
+.chat-cab small{font-size:20px;color:var(--ok);display:flex;align-items:center;gap:8px}
+.chat-cab small i{width:10px;height:10px;border-radius:999px;background:var(--ok);display:inline-block}
+.cerrar{margin-left:auto;width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--fondo)}
+.mensajes{flex:1;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:85%;padding:14px 18px;border-radius:20px;font-size:22px;line-height:30px}
+.msg.javier{background:var(--fondo);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.lucia{background:var(--marca);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.msg.escribiendo{color:var(--texto-2);font-style:italic}
+.rapidas{display:flex;flex-wrap:wrap;gap:10px;padding:0 24px 12px}
+.rapida{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--superficie);box-shadow:inset 0 0 0 2px var(--borde-sutil);font-size:20px}
+.rapida svg{width:22px;height:22px;color:var(--marca)}
+.chat-pie{display:flex;gap:10px;padding:16px 20px 20px;border-top:1px solid var(--borde-sutil)}
+.chat-pie input{flex:1;min-width:0;height:64px;border-radius:999px;border:2px solid var(--borde-control);padding:0 22px;font:inherit;font-size:22px}
+.chat-pie input:focus{outline:none;border-color:var(--marca)}
+.redondo{width:64px;height:64px;padding:0;flex:none}
+
+
+/* cambios 30 nov */
+.ini-evento{position:relative;padding:24px 88px}
+.flecha-lado{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:999px;background:var(--superficie);box-shadow:var(--sombra);outline:1px solid var(--borde-sutil);display:flex;align-items:center;justify-content:center;color:var(--marca)}
+.flecha-lado:first-child{left:16px}.flecha-lado:last-child{right:16px}
+.flecha-lado svg{width:32px;height:32px}
+.flecha-lado[disabled]{color:#B9BDC4;box-shadow:none;cursor:default}
+.flecha-lado:not([disabled]):hover{background:var(--marca-suave)}
+.puntos{display:flex;gap:10px;margin-top:6px}.puntos i{width:12px;height:12px;border-radius:999px;background:var(--pendiente)}.puntos i.on{background:var(--marca)}
+.tit-lado{display:flex;align-items:baseline;gap:28px}
+.sub-grande{font-size:30px;line-height:40px;color:var(--texto-2)}
+.cambio-tit{align-items:flex-start}
+.cambio-tit small{display:block;font-size:26px;line-height:36px;font-weight:400;color:var(--texto);margin-top:8px}
+.cambio-box{gap:40px;padding:40px 48px}
+.caja{padding:32px;gap:28px}
+.caja small{font-size:24px;font-weight:700;text-transform:none}
+.caja b{font-size:40px;line-height:48px}
+.caja.antes b{text-decoration:none;color:var(--texto)}
+.picto-c{width:112px;height:112px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.picto-c svg{width:60px;height:60px}
+.caja.nueva .picto-c{background:var(--cambio-medio);color:var(--cambio)}
+.flecha-c{color:var(--cambio)}
+.preg-unico{flex:1;display:flex;flex-direction:column;gap:20px;padding:24px;min-height:0}
+.preg-unico .paso-grande{background:var(--ahora-suave);border-radius:20px;padding:12px 20px}
+.rejilla-q{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:16px}
+.rejilla-q .q{font-size:24px;line-height:30px;background:var(--fondo);padding:16px 20px}
+.rejilla-q .q-paso{background:#FFF9E3;box-shadow:inset 0 0 0 2px var(--ahora-suave)}
+.dialogo{position:absolute;inset:0;background:rgba(28,36,48,.25);display:none;align-items:center;justify-content:center;z-index:8}
+.dialogo.abierto{display:flex}
+.dialogo-caja{width:720px;padding:36px;display:flex;flex-direction:column;gap:24px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.op-grande{height:180px;border-radius:24px;background:var(--marca-suave);color:var(--marca);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:28px}
+.op-grande svg{width:56px;height:56px}
+.op-grande:hover{outline:3px solid #9DB2F0;outline-offset:2px}
+.nolose{flex-direction:column;gap:40px}
+.nolose-fila{display:flex;align-items:center;gap:32px}
+.btn-xl{height:80px;font-size:28px;padding:0 48px;min-width:480px}
+.btn-xl svg{width:32px;height:32px}
+.resp-verde{display:flex;align-items:center;gap:40px;padding:32px 40px;border-radius:24px;background:var(--ok-suave);box-shadow:inset 0 0 0 3px var(--ok-medio)}
+.resp-verde .picto-r{width:150px;height:150px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.resp-verde .picto-r svg{width:80px;height:80px}
+.resp-verde .txt{display:flex;flex-direction:column;gap:16px}
+.resp-verde p{font-size:32px;line-height:44px}
+.fuente-web{padding:24px 28px;display:flex;flex-direction:column;gap:16px;flex:1}
+.fuente-cab{display:flex;align-items:center;gap:16px}
+.fuente-cab small{display:block;font-size:20px;color:var(--texto-2)}.fuente-cab b{font-size:24px}
+.cita{font-size:24px;line-height:36px;background:var(--fondo);border-radius:16px;padding:16px 20px}
+.cita mark{background:var(--ahora);padding:0 4px}
+
+
+/* P-10: botones que dicen a dónde van */
+.btn-paso{height:76px;min-width:300px;justify-content:center;gap:14px;text-align:left}
+.btn-paso small{display:block;font-size:18px;line-height:22px;opacity:.85}
+.btn-paso span:not(.mini){font-size:24px;line-height:28px}
+.btn-paso .mini{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--marca-suave)}
+.btn-pri.btn-paso .mini{background:rgba(255,255,255,.18)}
+.btn-paso .mini svg{width:26px;height:26px}
+.hueco-paso{min-width:300px}
+
+/* toast */
+#toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:var(--texto);color:#fff;font-size:22px;padding:16px 28px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.ver{opacity:1}
+
+/* índice de pantallas (solo para revisar el prototipo) */
+#indice{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-family:var(--f)}
+#indice button{color:#C9CCD3;font-size:13px;padding:6px 10px;border-radius:999px;background:#2B2E35}
+#indice button.on{background:#E9EEFA;color:#1C2430}
+
+/* ARASAAC: si existe pictos/<clave>.png se muestra; si no, queda el icono provisional */
+.ara{display:none}
+.ara-ok>.ara{display:block;width:84%;height:84%;object-fit:contain}
+.ara-ok>svg{display:none !important}
+/* P-09 puntos para cambiar de actividad */
+.puntos{display:flex;gap:4px;margin-top:4px;margin-left:-12px}
+.puntos button{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.puntos button i{width:18px;height:18px;border-radius:999px;background:var(--pendiente);box-shadow:inset 0 0 0 2px #B9BDC4}
+.puntos button.on i{width:22px;height:22px;background:var(--marca);box-shadow:none}
+.puntos button:hover i{box-shadow:0 0 0 4px #9DB2F0}
+/* P-11 plan sin estados ni colores */
+.tabla-cab.plano,.fila-paso.plano{grid-template-columns:260px 1fr}
+.fila-paso.plano{background:var(--superficie)}
+.fila-paso.plano .c-hora{color:var(--texto);font-weight:700}
+.fila-paso.plano:hover{background:var(--marca-suave)}
+/* P-12 solo para mirar */
+.cosas.ver{grid-template-columns:repeat(3,1fr);gap:24px;align-content:stretch}
+.cosa-v{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;border-radius:24px;background:var(--superficie);box-shadow:var(--sombra);font-size:28px;font-weight:700;text-align:center;padding:20px}
+.cosa-v .pg{width:150px;height:150px;border-radius:32px;background:var(--fondo);display:flex;align-items:center;justify-content:center}
+.cosa-v .pg svg{width:84px;height:84px}
+/* P-16 / P-18 "No lo entiendo": versión con más pictogramas */
+.facil{flex:1;display:flex;align-items:center;justify-content:center;gap:20px;padding:28px}
+.facil .f{display:flex;flex-direction:column;align-items:center;gap:16px;font-size:28px;line-height:34px;font-weight:700;text-align:center;width:230px}
+.facil .pg{width:200px;height:200px;border-radius:32px;background:var(--fondo);display:flex;align-items:center;justify-content:center}
+.facil .pg svg{width:110px;height:110px}
+.resp-verde .facil .pg{background:#fff}
+.facil .fl{color:var(--texto-2)}
+.facil .fl svg{width:48px;height:48px}
+.btn-noentiendo{min-width:360px}
+/* P-18 cadena de confianza */
+.confianza{padding:20px 28px;display:flex;align-items:center;gap:20px;flex:1}
+.cadena{display:flex;align-items:center;gap:14px;flex:1}
+.eslabon{display:flex;align-items:center;gap:14px;font-size:22px;line-height:28px}
+.eslabon b{display:block}
+.eslabon .pg{width:76px;height:76px;border-radius:999px;background:var(--fondo);display:flex;align-items:center;justify-content:center;flex:none;font-size:32px;font-weight:700}
+.eslabon .pg svg{width:42px;height:42px}
+.eslabon .pg.javier{background:var(--ahora-suave);color:var(--ambar)}
+.eslabon.verdad .pg{background:var(--ok);color:#fff}
+.eslabon.verdad b{color:var(--ok);font-size:26px}
+.cadena .fl{color:var(--texto-2)}.cadena .fl svg{width:32px;height:32px}
+
+.puntos-fuera{display:flex;justify-content:center;gap:6px;margin:-14px 0 -10px;flex:none}
+.puntos-fuera button{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.puntos-fuera i{width:16px;height:16px;border-radius:999px;background:#C4C8CF}
+.puntos-fuera .on i{width:40px;background:var(--marca)}
+.puntos-fuera button:hover i{box-shadow:0 0 0 4px #9DB2F0}
+.heroe+.aviso{padding:12px 24px;flex:none}
+.plan-caja{width:980px;align-self:center;padding:4px 32px 12px;display:flex;flex-direction:column;flex:none}
+.plan-cab,.fila-plan{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:24px;padding:0 16px}
+.plan-cab{height:60px;border-bottom:2px solid var(--borde-sutil);font-size:20px;font-weight:700;color:var(--texto-2)}
+.plan-cab span{display:flex;align-items:center;gap:10px}
+.fila-plan{height:74px;border-bottom:1px solid var(--borde-sutil);text-align:left;border-radius:14px;transition:background .15s}
+.fila-plan:last-child{border-bottom:none}
+.fila-plan:hover{background:var(--marca-suave)}
+.fila-plan .c-hora{font-size:24px;font-weight:700}
+.fila-plan .c-act{display:flex;align-items:center;gap:20px}
+.fila-plan .nombre{font-size:24px}
+.fila-plan .picto{width:52px;height:52px}
+.fila-plan .picto svg{width:28px;height:28px}
+
+/* pictogramas monocolor (gris neutro, sin significado de color) */
+:root{--picto-fondo:#F1F0EC;--picto-tinta:#4A5260}
+.picto,.picto-r,.picto-c,.caja.nueva .picto-c,.resp-verde .picto-r,.menu4 .ico,.pg,.facil .pg,.resp-verde .facil .pg,.ilus,.btn-paso .mini{background:var(--picto-fondo) !important;color:var(--picto-tinta) !important}
+.ilus span,.ilus svg{color:var(--picto-tinta) !important}
+.btn-pri.btn-paso .mini{background:rgba(255,255,255,.18) !important;color:#fff !important}
+.eslabon.verdad .pg{background:var(--ok) !important;color:#fff !important}
+.eslabon .pg.javier{background:var(--ahora-suave) !important;color:var(--ambar) !important}
+
+/* barra de scroll discreta */
+*{scrollbar-width:thin;scrollbar-color:#CFCDC6 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CFCDC6;border-radius:999px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#B4B2AB;background-clip:content-box}
+
+/* respuesta: formatos y fiabilidad */
+.resp-caja{flex:1;min-height:0}
+.resp-caja.pasos,.resp-caja.dibujos{padding:0}
+.pasos-resp{list-style:none;display:flex;flex-direction:column;gap:18px;padding:32px 40px;margin:0;align-self:center;width:100%}
+.pasos-resp li{display:flex;align-items:center;gap:20px;font-size:30px;line-height:40px}
+.pasos-resp .n{width:52px;height:52px;border-radius:999px;background:var(--picto-fondo);color:var(--texto);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:26px;flex:none}
+.resp-verde .pasos-resp .n{background:#fff}
+.confianza{flex:none;padding:16px 24px}
+.confianza .eslabon{font-size:20px;line-height:26px;gap:12px}
+.confianza .eslabon b{white-space:nowrap}
+.confianza .eslabon>span:not(.pg){white-space:nowrap}
+.confianza .eslabon .pg{width:60px;height:60px}
+.confianza .eslabon .pg svg{width:32px;height:32px}
+.confianza.duda{box-shadow:inset 0 0 0 3px #F3D9A6,var(--sombra)}
+.eslabon.dudoso .pg{background:var(--ambar-suave) !important;color:var(--ambar) !important;font-size:36px}
+.eslabon.dudoso b{color:var(--ambar);font-size:24px}
+.formatos{flex:0 1 760px;display:flex;justify-content:center;gap:8px;background:var(--superficie);border-radius:999px;padding:6px;box-shadow:var(--sombra)}
+.formatos button{flex:1;height:52px;border-radius:999px;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--texto)}
+.formatos button svg{width:24px;height:24px}
+.formatos button:hover{background:var(--marca-suave)}
+.formatos button.sel{background:var(--marca-suave);color:var(--marca);font-weight:700;box-shadow:inset 0 0 0 2px var(--marca)}
+.autoria{color:#8A909A;font-size:12px;font-family:Arial,sans-serif;margin-top:-4px;text-align:center}
+.nose{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;margin-left:12px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--ambar-suave);color:var(--ambar);font-weight:700;font-size:18px}
+.nose>:first-child{display:none}
+.nose::before{content:'?';width:24px;height:24px;border-radius:999px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+
+.dev-volver{display:inline-flex;align-items:center;gap:6px;background:#E9EEFA;color:#1C3A87;font:700 13px Arial,sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;margin-right:10px;align-self:center}
+.dev-volver:hover{background:#fff}
+</style>
+</head>
+<body>
+<div id="escala"><div id="tableta"><div id="pantalla"></div><div id="toast" role="status"></div><div id="velo" data-accion="cerrar-chat"></div><aside id="chat" role="dialog" aria-label="Hablar con Javier" aria-hidden="true"></aside></div></div>
+<nav id="indice" aria-label="Ir a una pantalla (solo para revisar)"></nav>
+<p class="autoria">Pictogramas: Sergio Palao. Origen: ARASAAC (arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón.</p>
+
+<script>
+/* ---------- iconos (provisionales; los pictogramas finales serán de ARASAAC) ---------- */
+const S = (p, extra = '') => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${p}</svg>`;
+const I = {
+  casa: S('<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>'),
+  ayuda: S('<circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.4 2.4 0 0 1 4.6.9c0 1.5-2.2 2-2.2 3.4"/><path d="M12 17.2h.01"/>'),
+  izq: S('<path d="M15 18l-6-6 6-6"/>'), der: S('<path d="M9 18l6-6-6-6"/>'),
+  tic: S('<path d="M20 6L9 17l-5-5"/>', 'stroke-width="3"'),
+  estrella: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.1l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9z" fill="#FFD43B" stroke="#8A5300" stroke-width="1"/></svg>',
+  estrellaOsc: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.1l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9z" fill="currentColor"/></svg>',
+  autobus: S('<rect x="4" y="4" width="16" height="14" rx="2.5"/><path d="M4 11h16M6.5 18v2M17.5 18v2"/><path d="M8 15h.01M16 15h.01" stroke-width="2.8"/>'),
+  museo: S('<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'),
+  dino: S('<path d="M4 19v-3c0-3 2-5 5-5h5c1.5 0 2.5-1 2.5-2.5V6a2 2 0 0 1 2-2h1a1.5 1.5 0 0 1 0 3h-1v2.5c0 3-2 5-4.5 5.5V19M9 15v4M4 15l-2 1"/>'),
+  comer: S('<path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M16 3v18M16 3c2.4 0 3.5 2 3.5 4.8S18.4 12.5 16 12.5"/>'),
+  mineral: S('<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l4-6 4 6-4 12"/>'),
+  reloj: S('<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/>'),
+  lugar: S('<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'),
+  personas: S('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/>'),
+  bano: S('<circle cx="7" cy="5" r="2"/><circle cx="17" cy="5" r="2"/><path d="M5 9h4l1 6H8l-.5 6h-1L6 15H4zM15 9h4v6h-1l-.5 6h-1L16 15h-1z"/><path d="M12 3v18"/>'),
+  volver: S('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  mochila: S('<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 13h6"/>'),
+  botella: S('<path d="M10 2h4v3l1.5 2.5V20a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V7.5L10 5z"/><path d="M8.5 12h7"/>'),
+  abrigo: S('<path d="M8 3l4 3 4-3 4 4-2 3v11H6V10L4 7z"/><path d="M12 6v15"/>'),
+  tarjeta: S('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><path d="M13 10.5h5M13 13.5h3"/>'),
+  bocadillo: S('<path d="M3 11c0-3 4-5 9-5s9 2 9 5H3z"/><path d="M3 14h18M4 17h16a0 0 0 0 1 0 0c0 1.5-1.5 2-3 2H7c-1.5 0-3-.5-3-2z"/>'),
+  cuando: S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  ruido: S('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
+  manos: S('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-2-3.5a1.4 1.4 0 0 1 2.3-1.6L8 14"/>'),
+  tiempo: S('<path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/>'),
+  microfono: S('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'),
+  teclado: S('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
+  enlace: S('<path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1-1"/>'),
+  aviso: S('<path d="M12 4v10M12 19h.01"/>', 'stroke-width="3"'),
+  pregunta: S('<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01"/>', 'stroke-width="2.6"'),
+  enviar: S('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'),
+  texto: S('<path d="M4 7V5h16v2M12 5v14M9 19h6"/>'),
+  imagen: S('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
+  plan: S('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 'stroke-width="2.4"'),
+  cuentanos: S('<circle cx="12" cy="12" r="9.5"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>', 'stroke-width="2.2"'),
+  guardarropa: S('<path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .7-2 2v1"/><path d="M12 11L3 18h18z"/>'),
+};
+const cara = (boca, col) => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${col}" stroke="#1C2430" stroke-width="2.5"/><circle cx="17" cy="19" r="2.6" fill="#1C2430"/><circle cx="31" cy="19" r="2.6" fill="#1C2430"/><path d="${boca}" fill="none" stroke="#1C2430" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+const CARAS = [
+  ['Muy bien', cara('M14 28c3 6 17 6 20 0', '#B3D1BC')],
+  ['Bien', cara('M16 29c3 3 13 3 16 0', '#E6F4EA')],
+  ['Regular', cara('M16 31h16', '#FFF3DC')],
+  ['Mal', cara('M16 33c3-4 13-4 16 0', '#FCE4E2')],
+];
+const MUSEO_SVG = `<svg viewBox="110 0 561 330" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-label="Sala de los dinosaurios (foto provisional)"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd5dc"/><stop offset="1" stop-color="#eef0f2"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c5"/><stop offset="1" stop-color="#bfb5a3"/></linearGradient></defs><rect x="-100" width="960" height="330" fill="url(#w)"/><path d="M170 240V70a45 45 0 0 1 90 0v170M500 240V70a45 45 0 0 1 90 0v170" fill="#dde2e7" stroke="#b8c0c9" stroke-width="3"/><rect x="-100" y="240" width="960" height="90" fill="url(#f)"/><path d="M150 268h470l20 22H130z" fill="#9c8f7a"/><g stroke="#7a6a55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M190 200C240 140 300 135 360 138S470 140 520 160C560 120 585 70 600 40" stroke-width="12"/><path d="M190 200C150 225 110 238 60 236" stroke-width="9"/><path d="M600 40q14-12 34-6q10 6 2 14q-16 6-36 2z" fill="#7a6a55" stroke-width="4"/><path d="M300 150q6 38-2 45M322 147q6 42-2 50M344 144q6 46-2 55M366 141q6 38-2 60M388 138q6 42-2 65M410 138q6 46-2 70M432 141q6 38-2 65M454 144q6 42-2 60M476 147q6 46-2 55M498 150q6 38-2 50" stroke-width="7"/><path d="M300 150l-8 118M330 148l6 120M470 150l-6 118M500 158l10 110" stroke-width="13"/></g></svg>`;
+
+/* ---------- datos (los rellena el mediador) ---------- */
+const PASOS = [
+  { nombre: 'Autobús', titulo: 'Vamos en autobús al museo', hora: 'A las 9 de la mañana', icono: 'autobus', fondo: '#E9EEFA' },
+  { nombre: 'Museo', titulo: 'Llegamos al museo', hora: 'A las 10 menos cuarto', icono: 'museo', fondo: '#EEF0F3' },
+  { nombre: 'Dinosaurios', titulo: 'Vemos los dinosaurios', hora: 'A las 10 de la mañana', icono: 'dino', fondo: '#F8E2A0', foto: 'museo' },
+  { nombre: 'Comer', titulo: 'Comemos el bocadillo', hora: 'A las 11 y media', icono: 'comer', fondo: '#FFF3DC' },
+  { nombre: 'Minerales', titulo: 'Vemos los minerales', hora: 'A las 12 del mediodía', icono: 'mineral', fondo: '#FCE4E2', cambio: { antes: 'Taller de fósiles', ahora: 'Sala de los minerales' } },
+  { nombre: 'Autobús', titulo: 'Volvemos en autobús', hora: 'A la 1 y cuarto', icono: 'autobus', fondo: '#E9EEFA' },
+  { nombre: 'Casa', titulo: 'Llegamos al centro', hora: 'A las 2 de la tarde', icono: 'casa', fondo: '#E6F4EA' },
+];
+// Respuestas preparadas. picto y enlace son opcionales: solo salen si el mediador los ha puesto.
+const RESP = {
+  ruido:   { q: '¿Hay mucho ruido?', icono: 'ruido', r: 'No mucho. Es una sala grande y tranquila.', picto: 'ruido' , facil: [['ruido', 'Poco ruido'], ['museo', 'Sala tranquila']] , fuente: { nombre: 'Web del museo', quien: 'El museo', qpicto: 'museo', frase: 'Las salas son <mark>amplias y tranquilas</mark>.', ok: true } , pasos: ['La sala es grande.', 'Hay poco ruido.'] },
+  tiempo:  { q: '¿Cuánto tiempo estamos?', icono: 'tiempo', r: 'Estamos un rato. Después vamos a comer.', picto: 'tiempo' , facil: [['tiempo', 'Un rato'], ['comer', 'Después, comer']] , fuente: { nombre: 'Circular para familias', quien: 'La circular', qpicto: 'plan', frase: 'Visita a la sala de dinosaurios <mark>de 10:00 a 11:30</mark>.', ok: false } , pasos: ['Vemos los dinosaurios un rato.', 'Después vamos a comer.'] },
+  tocar:   { q: '¿Puedo tocar los huesos?', icono: 'manos', nolose: true },
+  cuando:  { q: '¿A qué hora volvemos?', icono: 'cuando', r: 'Volvemos a las 2 de la tarde.', picto: 'reloj', fuente: { nombre: 'Circular para familias', quien: 'La circular', qpicto: 'plan', frase: 'Llegaremos al centro <mark>a las 14:00</mark>. (El programa del museo dice 14:30.)', ok: false } , facil: [['autobus', 'Autobús'], ['reloj', 'A las 2'], ['casa', 'Llegas al centro']] , pasos: ['Subimos al autobús a la 1 y cuarto.', 'Llegamos al centro a las 2 de la tarde.'] },
+  donde:   { q: '¿Dónde dejo el abrigo?', icono: 'abrigo', r: 'Lo dejas en el [guardarropa]. Te lo devuelven al salir.', picto: 'guardarropa', dificil: { palabra: 'guardarropa', explica: 'Un sitio del museo para dejar el abrigo y la mochila.' } , facil: [['abrigo', 'Tu abrigo'], ['guardarropa', 'Lo dejas aquí'], ['volver', 'Al salir, te lo dan']] , fuente: { nombre: 'Web del museo', quien: 'El museo', qpicto: 'museo', frase: 'Puedes dejar abrigos y mochilas en el <mark>guardarropa</mark>, junto a la entrada.', ok: true } , pasos: ['Al entrar, vas al guardarropa.', 'Dejas allí tu abrigo.', 'Al salir, te lo devuelven.'] },
+  quien:   { q: '¿Con quién voy?', icono: 'personas', r: 'Vas con Javier y con Ana.', picto: 'personas' , facil: [['personas', 'Javier y Ana']] , fuente: { nombre: 'Circular para familias', quien: 'La circular', qpicto: 'plan', frase: 'Acompañan al grupo <mark>Javier y Ana</mark>.', ok: true } , pasos: ['Vas con tu grupo.', 'Te acompañan Javier y Ana.'] },
+  comer:   { q: '¿Dónde comemos?', icono: 'comer', nolose: true },
+  bano:    { q: '¿Hay baño en el museo?', icono: 'bano', r: 'Sí. Los baños están en la planta de abajo.', picto: 'bano', fuente: { nombre: 'Web del museo', quien: 'El museo', qpicto: 'museo', frase: 'Aseos: <mark>planta baja, junto a la cafetería</mark>.', ok: true } , facil: [['bano', 'Hay baño'], ['lugar', 'Abajo']] , pasos: ['Bajas a la planta de abajo.', 'El baño está junto a la cafetería.'] },
+  volver:  { q: '¿Cómo vuelvo a casa?', icono: 'volver', r: 'Vuelves en el autobús con tu grupo.', picto: 'autobus' , facil: [['autobus', 'Autobús'], ['personas', 'Con tu grupo']] , fuente: { nombre: 'Circular para familias', quien: 'La circular', qpicto: 'plan', frase: 'La vuelta será <mark>en autobús, con todo el grupo</mark>.', ok: true } , pasos: ['Subes al autobús con tu grupo.', 'El autobús te lleva al centro.'] },
+};
+const EVENTOS = [
+  { titulo: 'Excursión al museo', fecha: 'El viernes 18 de diciembre', dudoso: true, con: 'Con Javier, Ana y tu grupo', faltan: 'Faltan 3 días', foto: true },
+  { titulo: 'Ir al médico', fecha: 'El lunes 21 de diciembre', con: 'Con tu madre', faltan: 'Faltan 6 días', icono: 'personas', fondo: '#E9EEFA', listo: false },
+  { titulo: 'Fiesta de Navidad', fecha: 'El miércoles 23 de diciembre', con: 'Con tu grupo del centro', faltan: 'Faltan 8 días', icono: 'estrellaOsc', fondo: '#F8E2A0', listo: false },
+];
+const GENERALES = [['cuando', 'Cuándo'], ['donde', 'Dónde'], ['quien', 'Quién'], ['comer', 'Comer'], ['bano', 'Baño'], ['volver', 'Volver']];
+const DEL_PASO = ['ruido', 'tiempo', 'tocar'];
+const LLEVO = [['mochila', 'Mochila', true], ['bocadillo', 'Bocadillo', true], ['botella', 'Botella de agua', true], ['tarjeta', 'Tarjeta del centro', false], ['abrigo', 'Abrigo', false]];
+
+/* ---------- estado ---------- */
+const st = { evento: 0, pantalla: 'P-09', actual: 2, viendo: 2, avisoVisto: false, resp: null, cuentanos: { paso: null, fase: 'cara', cara: null, saber: [] }, llevo: LLEVO.map(x => x[2]), hist: [] };
+const $ = s => document.querySelector(s);
+function ir(p, extra = {}) { if (st.pantalla !== p) st.hist.push(st.pantalla); Object.assign(st, extra); st.pantalla = p; pintar(); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 2600); }
+function estadoPaso(i) { if (i < st.actual) return 'hecho'; if (i === st.actual) return 'ahora'; if (PASOS[i].cambio && !st.avisoVisto) return 'cambio'; if (PASOS[i].cambio) return 'cambio'; return 'pend'; }
+
+/* ---------- piezas ---------- */
+function cabecera(titulo, sub, conInicio = true, conAyuda = false, opc = {}) {
+  const izq = opc.atras ? `<button class="btn btn-sec" ${opc.atras.attr} aria-label="Volver a ${opc.atras.txt}">${I.izq}${opc.atras.txt}</button>` : opc.todoDia ? `<button class="btn btn-sec" data-ir="P-11" aria-label="Ver todo el día">${I.plan}Todo el día</button>` : opc.volver ? `<button class="btn btn-sec" data-ir="${opc.volver}" aria-label="Volver">${I.izq}Volver</button>` : conInicio ? `<button class="btn btn-sec" data-ir="P-09" aria-label="Ir a Inicio">${I.casa}Inicio</button>` : '';
+  const tit = opc.subLado ? `<div class="tit-lado"><h1 class="titulo">${titulo}</h1><p class="sub-grande">${sub}</p></div>` : `<div><h1 class="titulo">${titulo}</h1>${sub ? `<p class="subtitulo">${sub}</p>` : ''}</div>`;
+  return `<header class="cab"><div class="cab-izq">${izq}${tit}</div>${opc.derecha || ''}${conAyuda ? `<button class="btn btn-sec" data-accion="ayuda">${I.ayuda}Ayuda</button>` : ''}</header>`;
+}
+const ARA = k => `<img class="ara" src="pictos/${k}.png" alt="" onload="this.parentNode.classList.add('ara-ok')" onerror="this.remove()">`;
+const picto = (k, bg) => `<span class="picto" ${bg ? `style="background:${bg}"` : ''}>${I[k]}${ARA(k)}</span>`;
+const pg = (k, cls = 'pg') => `<span class="${cls}">${I[k].replace('width="24" height="24"', '')}${ARA(k)}</span>`;
+
+/* ---------- pantallas ---------- */
+const P = {};
+P['P-09'] = () => {
+  const ev = EVENTOS[st.evento];
+  return `${cabecera('Hola, Lucía', 'Martes 15 de diciembre', false, false)}
+  <section class="panel ini-evento">
+    <button class="flecha-lado" data-accion="ev-ant" aria-label="Actividad anterior" ${st.evento === 0 ? 'disabled' : ''}>${I.izq}</button>
+    <div class="ini-foto">${ev.foto ? MUSEO_SVG : `<div class="ilus" style="background:${ev.fondo}">${I[ev.icono].replace('width="24" height="24"', 'class="grande"')}${ARA(ev.icono)}</div>`}</div>
+    <div class="ini-desc"><h2>${ev.titulo}</h2>
+    <div class="dato">${picto('cuando')}${ev.fecha}${ev.dudoso ? `<span class="nose" title="Javier todavía lo está mirando"><span></span><span>No es seguro</span></span>` : ''}</div>
+    <div class="dato">${picto('personas')}${ev.con}</div>
+    <span class="faltan">${I.estrellaOsc}${ev.faltan}</span></div>
+    <button class="flecha-lado" data-accion="ev-sig" aria-label="Actividad siguiente" ${st.evento === EVENTOS.length - 1 ? 'disabled' : ''}>${I.der}</button></section>
+  <div class="puntos-fuera" role="group" aria-label="Tus actividades: ${st.evento + 1} de ${EVENTOS.length}">${EVENTOS.map((e, i) => `<button class="${i === st.evento ? 'on' : ''}" data-ev="${i}" aria-label="${e.titulo}" aria-current="${i === st.evento}"><i></i></button>`).join('')}</div>
+  ${!st.avisoVisto && st.evento === 0 ? `<button class="aviso" data-ir="P-13"><span class="circ">${I.aviso}</span><span><strong>Algo ha cambiado</strong><span>Toca aquí para verlo</span></span><span style="margin-left:auto;color:var(--cambio)">${I.der}</span></button>` : ''}
+  <nav class="menu4" aria-label="Menú">
+    <button class="panel" data-ir="P-11"><span class="ico">${I.plan}${ARA('plan')}</span>Mi plan</button>
+    <button class="panel" data-ir="P-15"><span class="ico">${I.pregunta}${ARA('pregunta')}</span>Preguntar</button>
+    <button class="panel" data-ir="P-12"><span class="ico">${I.mochila}${ARA('mochila')}</span>Qué llevo</button>
+    
+  </nav>`;
+};
+P['P-11'] = () => {
+  const filas = PASOS.map((p, i) => `<button class="fila-plan" data-paso="${i}" role="row" aria-label="${p.hora}. ${p.titulo}">
+      <span class="c-hora" role="cell">${p.hora.replace('A las ', '').replace('A la ', '')}</span>
+      <span class="c-act" role="cell">${picto(p.icono, p.fondo)}<span class="nombre">${p.titulo}</span></span></button>`).join('');
+  return `${cabecera('Mi plan', 'Viernes 18 de diciembre')}
+  <div class="plan-caja panel" role="table" aria-label="Plan del día">
+    <div class="plan-cab" role="row"><span role="columnheader">${I.reloj}Hora</span><span role="columnheader">${I.plan}Qué hacemos</span></div>
+    ${filas}</div>`;
+};
+P['P-10'] = () => {
+  const i = st.viendo, p = PASOS[i], e = estadoPaso(i);
+  const est = { hecho: ['Hecho', 'var(--ok-medio)', I.tic], ahora: ['Ahora', 'var(--ahora-suave)', I.estrellaOsc], cambio: ['Ha cambiado', 'var(--cambio-medio)', I.aviso], pend: ['Después', 'var(--pendiente)', I.reloj] }[e];
+  const foto = p.foto === 'museo' ? MUSEO_SVG : `<div class="ilus" style="background:${p.fondo}"><span style="color:var(--texto);display:flex;width:240px;height:240px;align-items:center;justify-content:center">${I[p.icono].replace('width="24" height="24"', 'class="grande"')}${ARA(p.icono)}</span></div>`;
+  return `${cabecera('Mi plan', `Paso ${i + 1} de ${PASOS.length}`, true, false, { todoDia: true })}
+  <section class="panel heroe"><div class="heroe-foto">${foto}</div>
+    <div class="heroe-info"><span class="estado" style="background:${est[1]};${e === 'cambio' ? 'color:var(--cambio)' : ''}">${est[2]}${est[0]}</span>
+      <h2>${e === 'cambio' ? 'Vemos los minerales' : p.titulo}</h2>
+      <div class="hora">${picto('reloj')}${p.hora}</div></div></section>
+  ${!st.avisoVisto ? `<button class="aviso" data-ir="P-13"><span class="circ">${I.aviso}</span><span><strong>Algo ha cambiado</strong><span>Toca aquí para verlo</span></span><span style="margin-left:auto;color:var(--cambio)">${I.der}</span></button>` : ''}
+  <div class="acciones">${i > 0 ? `<button class="btn btn-sec btn-paso" data-accion="anterior" aria-label="Ir al paso de antes: ${PASOS[i - 1].nombre}">${I.izq}<span class="mini">${I[PASOS[i - 1].icono]}${ARA(PASOS[i - 1].icono)}</span><span><small>Antes</small>${PASOS[i - 1].nombre}</span></button>` : '<span class="hueco-paso"></span>'}
+    <button class="btn btn-ton btn-ancho" data-accion="preguntar-paso">${I.ayuda}Preguntar sobre este paso</button>
+    ${i < PASOS.length - 1 ? `<button class="btn btn-pri btn-paso" data-accion="siguiente" aria-label="Ir al paso de después: ${PASOS[i + 1].nombre}"><span><small>Después</small>${PASOS[i + 1].nombre}</span><span class="mini">${I[PASOS[i + 1].icono]}${ARA(PASOS[i + 1].icono)}</span>${I.der}</button>` : `<button class="btn btn-pri btn-paso" data-accion="siguiente">${I.tic}Terminar</button>`}</div>`;
+};
+
+P['P-12'] = () => `${cabecera('Qué llevo', 'Para la excursión del viernes')}
+  <div class="cosas ver">${LLEVO.map(c => `<div class="cosa-v">${pg(c[0])}${c[1]}</div>`).join('')}</div>`;
+P['P-13'] = () => {
+  const i = PASOS.findIndex(x => x.cambio), p = PASOS[i];
+  return `${cabecera('Un cambio', '')}
+  <section class="panel cambio-box"><div class="cambio-tit"><span class="circ">${I.aviso}</span><div>Ha cambiado lo que hacemos a las 12<small>Ya no vamos al ${p.cambio.antes.toLowerCase()}. Vamos a la ${p.cambio.ahora.toLowerCase()}.</small></div></div>
+    <div class="antes-ahora"><div class="caja antes"><span class="picto-c">${I.manos.replace('width="24" height="24"', '')}${ARA('manos')}</span><div><small>Antes</small><b>${p.cambio.antes}</b></div></div>
+      <span class="flecha-c">${I.der.replace('width="24" height="24"', 'width="56" height="56"')}</span>
+      <div class="caja nueva"><span class="picto-c">${I[p.icono].replace('width="24" height="24"', '')}${ARA(p.icono)}</span><div><small>Ahora</small><b>${p.cambio.ahora}</b></div></div></div></section>
+  <div class="acciones"><span style="flex:1"></span><button class="btn btn-pri" data-accion="entendido">${I.tic}Entendido</button></div>`;
+};
+P['P-14'] = () => {
+  const c = st.cuentanos, p = c.paso != null ? PASOS[c.paso] : null;
+  if (c.fase === 'gracias') return `${cabecera('Cuéntanos', '')}<section class="panel gracias"><span class="circ">${I.tic.replace('width="24" height="24"', 'width="64" height="64"')}</span><p class="pregunta-g">¡Gracias, Lucía!</p><p class="subtitulo">Javier lo verá para la próxima excursión.</p></section><div class="acciones"><span style="flex:1"></span><button class="btn btn-pri" data-ir="P-09">${I.casa}Ir a Inicio</button></div>`;
+  if (c.fase === 'saber') return `${cabecera('Cuéntanos', 'Para la próxima vez')}<p class="pregunta-g">¿Qué te habría gustado saber antes?</p>
+    <div class="opciones-saber">${[['abrigo', 'Dónde dejar el abrigo'], ['ruido', 'Si había ruido'], ['comer', 'Dónde comíamos'], ['reloj', 'A qué hora volvíamos'], ['tiempo', 'Cuánto había que esperar'], ['tic', 'Nada, lo sabía todo']].map(([k, t]) => `<button class="op ${c.saber.includes(k) ? 'sel' : ''}" data-saber="${k}" aria-pressed="${c.saber.includes(k)}">${picto(k, '#fff')}${t}</button>`).join('')}</div>
+    <div class="acciones"><span style="flex:1"></span><button class="btn btn-pri" data-accion="fin-cuentanos">Enviar${I.der}</button></div>`;
+  return `${cabecera('Cuéntanos', 'Has terminado la excursión')}
+  <p class="pregunta-g">¿Cómo te ha ido la excursión?</p>
+  <div class="caras">${CARAS.map(([t, s], i) => `<button class="cara ${c.cara === i ? 'sel' : ''}" data-cara="${i}" aria-pressed="${c.cara === i}">${s}${t}</button>`).join('')}</div>
+  <div class="acciones"><button class="btn btn-sec" data-ir="P-09">Ahora no</button><span style="flex:1"></span><button class="btn btn-pri" data-accion="tras-cara" ${c.cara == null ? 'disabled' : ''}>${I.enviar}Enviar</button></div>`;
+};
+P['P-15'] = () => {
+  const p = PASOS[st.viendo], dp = !!st.desdePaso;
+  const todas = [...DEL_PASO.map(k => [k, RESP[k].q, dp]), ...GENERALES.map(([k]) => [k, RESP[k].q, false])];
+  return `${cabecera('Preguntar', 'Toca lo que quieras saber', true, false, Object.assign({ derecha: `<button class="btn btn-ton" data-accion="otras">${I.pregunta}Otras dudas</button>` }, dp ? { atras: { attr: 'data-accion="a-paso-visto"', txt: p.nombre } } : {}))}
+  <section class="panel preg-unico">
+
+    <div class="rejilla-q">${todas.map(([k, q, delPaso]) => `<button class="q" data-resp="${k}">${picto(RESP[k].icono)}${q}</button>`).join('')}</div>
+  </section>
+  <div class="dialogo" id="otras" role="dialog" aria-label="Otras dudas"><div class="panel dialogo-caja"><p class="pregunta-g">¿Cómo quieres preguntar?</p>
+    <div class="dos"><button class="op-grande" data-accion="hablar">${I.microfono.replace('width="24" height="24"', '')}Hablar</button><button class="op-grande" data-accion="escribir">${I.teclado.replace('width="24" height="24"', '')}Escribir</button></div>
+    <div class="escribir" id="escribir"><input id="mipregunta" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta"><button class="btn btn-pri" data-accion="enviar">${I.enviar}Preguntar</button></div>
+    <button class="btn btn-sec" data-accion="cerrar-otras" style="align-self:flex-end">Cerrar</button></div></div>`;
+};
+function tiraFacil(R) {
+  return `<div class="facil">${R.facil.map(([k, t], i) => `${i ? `<span class="fl">${I.der}</span>` : ''}<div class="f">${pg(k)}${t}</div>`).join('')}</div>`;
+}
+function respuestaHTML(k) {
+  const R = RESP[k], E = R.fuente, f = st.formato || 'frase';
+  const limpio = R.r.replace(/\[|\]/g, '');
+  const texto = R.dificil ? R.r.replace('[' + R.dificil.palabra + ']', `<button class="dificil" data-accion="explica">${R.dificil.palabra}</button>`) : R.r;
+  let cuerpo;
+  if (f === 'dibujos') cuerpo = tiraFacil(R);
+  else if (f === 'pasos') cuerpo = `<ol class="pasos-resp">${(R.pasos || limpio.split(/(?<=\.)\s+/).filter(Boolean)).map((t, i) => `<li><span class="n">${i + 1}</span>${t}</li>`).join('')}</ol>`;
+  else cuerpo = `${R.picto ? `<span class="picto-r">${I[R.picto].replace('width="24" height="24"', '')}${ARA(R.picto)}</span>` : ''}
+    <div class="txt"><p>${texto}</p>
+      ${R.dificil ? `<div class="explica" id="explica">${picto('guardarropa', '#fff')}<span><b>${R.dificil.palabra[0].toUpperCase() + R.dificil.palabra.slice(1)}:</b> ${R.dificil.explica}</span></div>` : ''}</div>`;
+  const formatos = [['frase', 'texto', 'Frase'], ['dibujos', 'imagen', 'Con dibujos'], ['pasos', 'plan', 'Paso a paso']];
+  return `${cabecera('Respuesta', '', true, false, { atras: { attr: 'data-accion="otra-pregunta"', txt: 'Otra pregunta' } })}
+  <div class="la-pregunta">${picto(R.icono, '#fff')}${R.q}</div>
+  <section class="${E.ok ? 'resp-verde' : 'panel respuesta'} resp-caja ${f}">${cuerpo}</section>
+  <section class="panel confianza ${E.ok ? '' : 'duda'}" aria-label="De dónde sale">
+    <div class="cadena">
+      <div class="eslabon">${pg(E.qpicto)}<span><b>${E.quien}</b>lo dice</span></div>
+      <span class="fl">${I.der}</span>
+      <div class="eslabon"><span class="pg javier">J</span><span><b>Javier</b>${E.ok ? 'lo ha mirado' : 'aún no lo ha mirado'}</span></div>
+      <span class="fl">${I.der}</span>
+      ${E.ok ? `<div class="eslabon verdad"><span class="pg">${I.tic.replace('width="24" height="24"', '')}</span><b>Es verdad</b></div>`
+             : `<div class="eslabon dudoso"><span class="pg">?</span><b>No es seguro</b></div>`}
+    </div>
+    <button class="btn btn-sec" data-accion="fuente">${I.enlace}Ver dónde lo dice</button>
+  </section>
+  <div class="acciones" style="justify-content:center">
+    <div class="formatos" role="group" aria-label="Cómo quieres ver la respuesta">${formatos.map(([k2, ic, t]) => `<button class="${f === k2 ? 'sel' : ''}" data-formato="${k2}" aria-pressed="${f === k2}">${I[ic] || ''}${t}</button>`).join('')}</div></div>
+  <div class="dialogo" id="dlgFuente" role="dialog" aria-label="Dónde lo dice"><div class="panel dialogo-caja">
+    <div class="fuente-cab">${picto(E.qpicto)}<div><small>Lo dice</small><b>${E.nombre}</b></div></div>
+    <p class="cita">${E.frase}</p>
+    <button class="btn btn-pri" data-accion="cerrar-fuente" style="align-self:flex-end">${I.tic}Vale</button></div></div>`;
+}
+P['P-16'] = () => respuestaHTML(st.resp || 'donde');
+P['P-18'] = () => respuestaHTML(st.resp || 'bano');
+P['P-17'] = () => {
+  const R = RESP[st.resp || 'comer'];
+  return `${cabecera('Respuesta', '', true, false, { atras: { attr: 'data-accion="otra-pregunta"', txt: 'Otra pregunta' } })}
+  <div class="la-pregunta" style="font-size:44px;line-height:54px">${picto(R.icono, '#fff')}${R.q}</div>
+  <section class="panel nolose"><div class="nolose-fila"><span class="circ">${I.pregunta.replace('width="24" height="24"', 'width="72" height="72"')}</span><b>No lo sé</b></div>
+    <button class="btn btn-pri btn-xl" data-accion="a-javier">${I.personas}Preguntar a Javier</button></section>`;
+};
+
+/* ---------- pintar y eventos ---------- */
+const NOMBRES = { 'P-09': 'Inicio', 'P-10': 'Paso del plan', 'P-11': 'Mi plan', 'P-12': 'Qué llevo', 'P-13': 'Un cambio', 'P-14': 'Cuéntanos', 'P-15': 'Preguntar', 'P-16': 'Respuesta no segura', 'P-17': 'No lo sé', 'P-18': 'Respuesta segura' };
+function pintar() {
+  const el = $('#pantalla'); el.innerHTML = P[st.pantalla](); el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
+  $('#indice').innerHTML = '<a class=\"dev-volver\" href=\"index.html\">← Cambiar de interfaz</a>' + Object.keys(NOMBRES).map(k => `<button data-dev="${k}" class="${k === st.pantalla ? 'on' : ''}">${k} ${NOMBRES[k]}</button>`).join('');
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'velo') return cerrarChat();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rapida) return enviarChat(b.dataset.rapida);
+  const d = b.dataset;
+  if (d.dev) { const extra = {}; if (d.dev === 'P-16') extra.resp = 'cuando'; if (d.dev === 'P-17') extra.resp = 'comer'; if (d.dev === 'P-18') extra.resp = 'bano'; if (d.dev === 'P-14') extra.cuentanos = { paso: null, fase: 'cara', cara: null, saber: [] }; extra.formato = 'frase'; if (d.dev === 'P-10') extra.viendo = st.actual; return ir(d.dev, extra); }
+  if (d.ir && st.pantalla === 'P-09' && st.evento !== 0 && ['P-11', 'P-15', 'P-12'].includes(d.ir)) return toast('Javier todavía está preparando esta actividad.');
+  if (d.ir) { if (d.ir === 'P-15') st.desdePaso = false; return ir(d.ir); }
+  if (d.paso) return ir('P-10', { viendo: +d.paso });
+  if (d.resp) { const R = RESP[d.resp]; return ir(R.nolose ? 'P-17' : R.fuente.ok ? 'P-18' : 'P-16', { resp: d.resp, formato: 'frase' }); }
+  if (d.ev) { st.evento = +d.ev; return pintar(); }
+  if (d.formato) { st.formato = d.formato; return pintar(); }
+  if (d.llevo) { st.llevo[+d.llevo] = !st.llevo[+d.llevo]; return pintar(); }
+  if (d.cara) { st.cuentanos.cara = +d.cara; return pintar(); }
+  if (d.saber) { const s = st.cuentanos.saber; const i = s.indexOf(d.saber); i < 0 ? s.push(d.saber) : s.splice(i, 1); return pintar(); }
+  switch (d.accion) {
+    case 'ayuda': return abrirChat();
+    case 'cerrar-chat': return cerrarChat();
+    case 'chat-enviar': return enviarChat($('#chat-input').value);
+    case 'chat-hablar': toast('Te escuchamos… (voz simulada)'); setTimeout(() => enviarChat('Estoy un poco nerviosa'), 1200); return;
+    case 'anterior': if (st.viendo > 0) { st.viendo--; pintar(); } return;
+    case 'siguiente': {
+      const i = st.viendo;
+      if (i === PASOS.length - 1) return ir('P-14', { cuentanos: { paso: null, fase: 'cara', cara: null, saber: [] } });
+      if (i >= st.actual) st.actual = i + 1;
+      st.viendo = i + 1; return pintar();
+    }
+    case 'preguntar-paso': return ir('P-15', { desdePaso: true });
+    case 'a-paso-visto': return ir('P-10');
+    case 'otra-pregunta': return ir('P-15');
+    case 'cerrar-fuente': $('#dlgFuente').classList.remove('abierto'); return;
+    case 'tras-cara': st.cuentanos.fase = 'gracias'; return pintar();
+    case 'fin-cuentanos': st.cuentanos.fase = 'gracias'; return pintar();
+    case 'ev-ant': if (st.evento > 0) { st.evento--; pintar(); } return;
+    case 'ev-sig': if (st.evento < EVENTOS.length - 1) { st.evento++; pintar(); } return;
+    case 'cuentanos-ini': return ir('P-14', { cuentanos: { paso: null, fase: 'cara', cara: null, saber: [] } });
+    case 'entendido': st.avisoVisto = true; return ir('P-11');
+    case 'a-mi-paso': return ir('P-10', { viendo: st.actual });
+    case 'explica': $('#explica').classList.toggle('abierto'); return;
+    case 'fuente': $('#dlgFuente').classList.add('abierto'); return;
+    case 'a-javier': toast('Se lo hemos preguntado a Javier. Te avisamos en Inicio.'); return;
+    case 'hablar': toast('Te escuchamos… (en el prototipo la voz está simulada)'); setTimeout(() => ir('P-16', { resp: 'donde' }), 1500); return;
+    case 'otras': $('#otras').classList.add('abierto'); return;
+    case 'cerrar-otras': $('#otras').classList.remove('abierto'); return;
+    case 'escribir': $('#escribir').classList.add('abierto'); document.querySelector('.dos').style.display = 'none'; $('#mipregunta').focus(); return;
+    case 'enviar': { const v = ($('#mipregunta').value || '').toLowerCase(); const k = /ba(ñ|n)o|aseo|servicio/.test(v) ? 'bano' : /abrigo|chaqueta/.test(v) ? 'donde' : /vuelv|hora/.test(v) ? 'cuando' : 'tocar'; const R = RESP[k]; return ir(R.nolose ? 'P-17' : R.fuente.ok ? 'P-18' : 'P-16', { resp: k, formato: 'frase' }); }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'mipregunta') document.querySelector('[data-accion="enviar"]').click(); });
+
+
+/* ---------- ayuda: chat con el mediador ---------- */
+const chat = { abierto: false, mensajes: [{ de: 'javier', t: 'Hola, Lucía. Soy Javier. ¿Te ayudo?' }] };
+const RAPIDAS = [['pregunta', 'No entiendo algo'], ['cuentanos', 'Estoy nerviosa'], ['lugar', 'Me he perdido'], ['bano', 'Quiero ir al baño']];
+const CONTESTA = { 'No entiendo algo': 'Vale. Dime qué no entiendes y te lo explico.', 'Estoy nerviosa': 'Tranquila. Respira despacio. Voy contigo ahora.', 'Me he perdido': 'No te muevas. Dime qué ves cerca y voy a buscarte.', 'Quiero ir al baño': 'Vale. El baño está en la planta de abajo. Te acompaño.' };
+function pintarChat() {
+  const el = $('#chat');
+  el.innerHTML = `<div class="chat-cab"><span class="avatar">J</span><div><b>Javier</b><small><i></i>Te puede contestar ahora</small></div><button class="cerrar" data-accion="cerrar-chat" aria-label="Cerrar">${S('<path d="M18 6L6 18M6 6l12 12"/>')}</button></div>
+  <div class="mensajes" id="mensajes">${chat.mensajes.map(m => `<p class="msg ${m.de}${m.esc ? ' escribiendo' : ''}">${m.t}</p>`).join('')}</div>
+  <div class="rapidas">${RAPIDAS.map(([k, t]) => `<button class="rapida" data-rapida="${t}">${I[k]}${t}</button>`).join('')}</div>
+  <div class="chat-pie"><input id="chat-input" placeholder="Escribe a Javier" aria-label="Escribe a Javier"><button class="btn btn-sec redondo" data-accion="chat-hablar" aria-label="Hablar">${I.microfono}</button><button class="btn btn-pri redondo" data-accion="chat-enviar" aria-label="Enviar">${I.enviar}</button></div>`;
+  const m = $('#mensajes'); m.scrollTop = m.scrollHeight;
+}
+function abrirChat() { chat.abierto = true; pintarChat(); $('#chat').classList.add('ver'); $('#chat').setAttribute('aria-hidden', 'false'); $('#velo').classList.add('ver'); setTimeout(() => $('#chat-input') && $('#chat-input').focus(), 250); }
+function cerrarChat() { chat.abierto = false; $('#chat').classList.remove('ver'); $('#chat').setAttribute('aria-hidden', 'true'); $('#velo').classList.remove('ver'); }
+function enviarChat(t) {
+  t = (t || '').trim(); if (!t) return;
+  chat.mensajes.push({ de: 'lucia', t }); chat.mensajes.push({ de: 'javier', t: 'Javier está escribiendo…', esc: true }); pintarChat();
+  setTimeout(() => { chat.mensajes.pop(); chat.mensajes.push({ de: 'javier', t: CONTESTA[t] || 'Vale, Lucía. Ahora te contesto.' }); if (chat.abierto) pintarChat(); }, 1400);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && chat.abierto) cerrarChat(); if (e.key === 'Enter' && e.target.id === 'chat-input') enviarChat(e.target.value); });
+
+/* escala para que la tableta quepa en la ventana */
+function escalar() { const s = Math.min((innerWidth - 32) / 1280, (innerHeight - 92) / 800, 1); const e = $('#escala'); e.style.transform = `scale(${s})`; e.style.width = 1280 * s + 'px'; e.style.height = 800 * s + 'px'; }
+addEventListener('resize', escalar); escalar(); pintar();
+</script>
+</body>
+</html>

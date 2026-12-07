@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANTICIPA · Mediador (Javier)</title>
+<style>
+:root{
+  --marca:#2449A8;--marca-pulsado:#1C3A87;--marca-suave:#E9EEFA;--marca-hover:#9DB2F0;
+  --texto:#1C2430;--texto-2:#4A5260;--texto-3:#8A909A;
+  --fondo:#F7F6F3;--superficie:#FFFFFF;--desactivado:#ECEBE7;
+  --borde-sutil:#E3E1DC;--borde-control:#7A8494;
+  --ok:#1E7B34;--ok-medio:#B3D1BC;--ok-suave:#E6F4EA;
+  --cambio:#B42318;--cambio-medio:#FCE4E2;--cambio-suave:#FDECEA;
+  --ambar:#8A5300;--ambar-suave:#FFF3DC;
+  --nosabe:#5B6575;--nosabe-suave:#EEF0F3;
+  --ahora:#FFE55C;--ahora-suave:#F8E2A0;
+  --sombra:0 8px 24px rgba(28,36,48,.05),0 1px 2px rgba(28,36,48,.04);
+  --sombra-flot:0 4px 16px rgba(0,0,0,.08);
+  --f:Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#1E2025;font-family:var(--f);color:var(--texto);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
+svg{flex:none}
+
+/* pantalla de escritorio 1440x900 escalada para caber */
+#escala{width:1440px;height:900px;transform-origin:top left}
+#app{width:1440px;height:900px;background:var(--fondo);border-radius:20px;overflow:hidden;position:relative;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+
+/* barra lateral */
+#lateral{width:256px;flex:none;background:var(--superficie);border-right:1px solid var(--borde-sutil);display:flex;flex-direction:column;padding:28px 16px 20px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 12px 28px;font-weight:700;font-size:20px;letter-spacing:.06em;color:var(--marca)}
+.logo-marca{width:36px;height:36px;border-radius:10px;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;font-size:17px;color:var(--texto-2);text-align:left;transition:background .15s}
+.nav button:hover{background:var(--marca-suave)}
+.nav button.activo{background:var(--marca-suave);color:var(--marca);font-weight:700}
+.nav-sep{font-size:13px;color:var(--texto-3);text-transform:uppercase;letter-spacing:.08em;padding:22px 14px 8px}
+.usuario{margin-top:auto;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--fondo)}
+.usuario b{display:block;font-size:16px}
+.usuario span{font-size:14px;color:var(--texto-2)}
+
+/* zona principal */
+#principal{flex:1;min-width:0;position:relative;overflow:hidden}
+#pantalla{position:absolute;inset:0;padding:28px 40px 28px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+.entra{animation:entra .25s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.entra{animation:none}}
+
+.cab{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:none}
+.cab h1{font-size:30px;line-height:48px;font-weight:700}
+.cab p{font-size:18px;line-height:26px;color:var(--texto-2);margin-top:0}
+.cab-acc{display:flex;gap:12px;align-items:center}
+.migas{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--texto-2);margin-bottom:6px}
+.migas button{color:var(--marca);font-size:15px;display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:8px}
+.migas button:hover{background:var(--marca-suave)}
+.migas svg{width:16px;height:16px}
+
+/* botones */
+.btn{height:48px;padding:0 22px;border-radius:999px;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s,background .15s,box-shadow .15s;white-space:nowrap}
+.btn svg{width:20px;height:20px}
+.btn:active{transform:scale(.97)}
+.btn-pri{background:var(--marca);color:#fff;font-weight:700}
+.btn-pri:hover{background:var(--marca-pulsado)}
+.btn-sec{background:var(--superficie);color:var(--marca);box-shadow:var(--sombra);outline:1px solid var(--borde-sutil);outline-offset:-1px}
+.btn-sec:hover{background:var(--marca-suave)}
+.btn-ton{background:var(--marca-suave);color:var(--marca)}
+.btn-ton:hover{outline:3px solid var(--marca-hover);outline-offset:-3px}
+.btn-ter{color:var(--marca);padding:0 14px}
+.btn-ter:hover{background:var(--marca-suave)}
+.btn-peq{height:40px;padding:0 16px;font-size:15px}
+.btn[disabled]{background:var(--desactivado);color:var(--texto-3);box-shadow:none;outline:none;cursor:default;transform:none}
+
+/* paneles */
+.panel{background:var(--superficie);border-radius:24px;box-shadow:var(--sombra)}
+.panel-pad{padding:24px}
+.panel h2{font-size:20px;line-height:28px;font-weight:700}
+.panel h3{font-size:18px;font-weight:700}
+.sec{font-size:16px;color:var(--texto-2);line-height:24px}
+
+/* chips y etiquetas */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 16px;border-radius:999px;font-size:16px;display:inline-flex;align-items:center;gap:8px;background:var(--superficie);outline:1px solid var(--borde-control);outline-offset:-1px;transition:background .15s}
+.chip:hover{background:var(--marca-suave)}
+.chip svg{width:18px;height:18px}
+.chip.sel{background:var(--marca-suave);color:var(--marca);outline:2px solid var(--marca);outline-offset:-2px;font-weight:700}
+.chip .num{background:var(--fondo);border-radius:999px;padding:1px 8px;font-size:13px}
+.chip.sel .num{background:#fff}
+.tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:700;white-space:nowrap}
+.tag svg{width:16px;height:16px}
+.t-ok{background:var(--ok-suave);color:var(--ok)}
+.t-cambio{background:var(--cambio-suave);color:var(--cambio)}
+.t-ambar{background:var(--ambar-suave);color:var(--ambar)}
+.t-nosabe{background:var(--nosabe-suave);color:var(--nosabe)}
+.t-marca{background:var(--marca-suave);color:var(--marca)}
+
+/* formularios */
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo label,.etq{font-size:16px;font-weight:700}
+.entrada{height:48px;border-radius:12px;border:1px solid var(--borde-control);background:#fff;padding:0 16px;font-size:18px;width:100%}
+textarea.entrada{height:auto;min-height:110px;padding:14px 16px;line-height:26px;resize:none}
+.entrada:hover{border-color:var(--marca)}
+input[type=date].entrada{font-family:var(--f);color:var(--texto)}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;width:22px;height:22px;opacity:.8}
+.ayuda-campo{font-size:16px;color:var(--texto-2);display:flex;align-items:center;gap:8px}
+.ayuda-campo svg{width:18px;height:18px}
+.entendido{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ok);font-weight:700}
+.entendido svg{width:18px;height:18px}
+
+/* pictograma */
+.picto{width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--fondo)}
+.picto svg{width:24px;height:24px}
+.picto-g{width:64px;height:64px}
+.picto-g svg{width:32px;height:32px}
+.avatar{width:40px;height:40px;border-radius:999px;background:var(--ahora-suave);color:var(--ambar);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
+
+/* M-01 */
+.atencion{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;flex:none}
+.aten{display:flex;align-items:center;gap:16px;padding:18px 20px;text-align:left;border-radius:20px;background:var(--superficie);box-shadow:var(--sombra);transition:outline .1s}
+.aten:hover{outline:3px solid var(--marca-hover);outline-offset:-3px}
+.aten .n{font-size:30px;font-weight:700;line-height:34px}
+.aten .l{font-size:15px;color:var(--texto-2)}
+.aten .flecha{margin-left:auto;color:var(--marca)}
+.cols{display:grid;grid-template-columns:1fr 360px;gap:20px;flex:1;min-height:0}
+.lista-ev{display:flex;flex-direction:column;gap:12px}
+.ev{display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:20px;background:var(--superficie);box-shadow:var(--sombra);text-align:left;width:100%;transition:background .15s}
+.ev:hover{background:var(--marca-suave)}
+.ev .fecha{width:64px;height:64px;border-radius:16px;background:var(--fondo);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.ev .fecha b{font-size:24px;line-height:26px}
+.ev .fecha span{font-size:13px;color:var(--texto-2);text-transform:uppercase}
+.ev h3{font-size:19px;margin-bottom:4px}
+.ev .meta{font-size:16px;color:var(--texto-2)}
+.ev .tags{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.actividad{display:flex;flex-direction:column}
+.act{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--borde-sutil);text-align:left;width:100%}
+.act:last-child{border-bottom:none}
+.act .picto{width:40px;height:40px}
+.act .picto svg{width:20px;height:20px}
+.act b{font-size:15px;display:block;line-height:21px}
+.act span{font-size:14px;color:var(--texto-2)}
+.act:hover b{color:var(--marca)}
+
+/* asistente M-02..M-04 */
+.pasos-asis{display:flex;align-items:center;gap:12px;flex:none}
+.pa{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--texto-2)}
+.pa .c{width:32px;height:32px;border-radius:999px;background:var(--desactivado);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.pa.hecho .c{background:var(--ok);color:#fff}
+.pa.hecho .c svg{width:16px;height:16px}
+.pa.activo{color:var(--texto);font-weight:700}
+.pa.activo .c{background:var(--marca);color:#fff}
+.pa-linea{width:48px;height:2px;background:var(--borde-sutil)}
+.asis{display:grid;grid-template-columns:1fr 400px;gap:20px;flex:1;min-height:0}
+.asis.una{grid-template-columns:minmax(0,1fr);align-items:start}
+.form-2{display:grid !important;grid-template-columns:1fr 1fr;gap:32px 40px;align-content:start}
+.fila-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.antes-caja .picto{width:34px;height:34px}.antes-caja .picto svg{width:18px;height:18px}
+.antes-caja{height:48px;border-radius:12px;background:var(--nosabe-suave);display:flex;align-items:center;gap:10px;padding:0 16px;font-size:17px;color:var(--texto-2)}
+.ps{padding:16px 8px}
+.asis-form{display:flex;flex-direction:column;gap:24px}
+.pie{display:flex;justify-content:space-between;align-items:center;flex:none;padding-top:4px}
+.previa{background:var(--fondo);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.previa-et{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--texto-2);text-transform:uppercase;letter-spacing:.06em}
+.previa-et svg{width:18px;height:18px}
+.mini-ev{background:#fff;border-radius:16px;box-shadow:var(--sombra);display:flex;gap:14px;padding:14px;align-items:center}
+.mini-foto{width:120px;height:84px;border-radius:12px;background:var(--marca-suave);display:flex;align-items:center;justify-content:center;color:var(--marca);flex:none}
+.mini-foto svg{width:40px;height:40px}
+.mini-ev b{font-size:22px;line-height:28px;display:block}
+.mini-ev span{font-size:18px;color:var(--texto-2)}
+
+.drop{border:2px dashed var(--borde-control);border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:#fff;transition:background .15s,border-color .15s}
+.drop:hover,.drop.sobre{background:var(--marca-suave);border-color:var(--marca)}
+.drop .picto{background:var(--marca-suave);color:var(--marca)}
+.drop b{font-size:18px}
+.archivos{display:flex;flex-direction:column;gap:8px}
+.arch{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:#fff;box-shadow:var(--sombra)}
+.arch .picto{width:40px;height:40px;border-radius:10px;background:var(--marca-suave);color:var(--marca)}
+.arch .picto svg{width:20px;height:20px}
+.arch b{font-size:16px;display:block}
+.arch span{font-size:15px;color:var(--texto-2)}
+.arch .der{margin-left:auto;display:flex;align-items:center;gap:8px}
+.barra{width:120px;height:6px;border-radius:99px;background:var(--desactivado);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--marca);border-radius:99px;transition:width .3s}
+.x{width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--texto-2)}
+.x:hover{background:var(--cambio-suave);color:var(--cambio)}
+.x svg{width:18px;height:18px}
+
+.encontrado{display:flex;flex-direction:column}
+.enc{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--borde-sutil);font-size:17px}
+.enc:last-child{border-bottom:none}
+.enc .k{width:170px;color:var(--texto-2);flex:none}
+.enc .v{flex:1;font-weight:700}
+.enc .fuente{font-size:13px;color:var(--texto-3)}
+.alerta{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;text-align:left}
+.alerta .circ{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.alerta .circ svg{width:20px;height:20px}
+.alerta b{display:block;font-size:16px}
+.alerta span{font-size:15px;color:var(--texto)}
+.a-cambio{background:var(--cambio-suave)}.a-cambio .circ{background:var(--cambio)}
+.a-ambar{background:var(--ambar-suave)}.a-ambar .circ{background:var(--ambar)}
+.a-ok{background:var(--ok-suave)}.a-ok .circ{background:var(--ok)}
+.mini-pasos{display:flex;flex-direction:column;gap:8px}
+.mp{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;font-size:17px}
+.mp .picto{width:40px;height:40px}
+.mp .picto svg{width:22px;height:22px}
+.mp b{display:block;font-size:17px}
+.mp span{font-size:15px;color:var(--texto-2)}
+.mp.falta{outline:2px dashed var(--ambar);outline-offset:-2px}
+
+/* hub del evento */
+.pestanas{display:flex;gap:4px;border-bottom:1px solid var(--borde-sutil);flex:none}
+.pest{height:48px;padding:0 18px;font-size:16px;color:var(--texto-2);display:flex;align-items:center;gap:8px;border-bottom:3px solid transparent;margin-bottom:-1px;border-radius:10px 10px 0 0}
+.pest:hover{background:var(--marca-suave)}
+.pest.activo{color:var(--marca);font-weight:700;border-bottom-color:var(--marca)}
+.pest .num{min-width:22px;height:22px;border-radius:999px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;font-weight:700}
+.n-cambio{background:var(--cambio);color:#fff}
+.n-ambar{background:var(--ambar-suave);color:var(--ambar)}
+.dos{display:grid;grid-template-columns:400px 1fr;gap:20px;flex:1;min-height:0}
+.col-lista{display:flex;flex-direction:column;gap:16px;overflow:auto;padding:2px}
+.grupo-t{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-2);margin:4px 4px 0}
+.grupo-t svg{width:18px;height:18px}
+.item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:var(--sombra);text-align:left;width:100%;transition:background .15s}
+.item:hover{background:var(--marca-suave)}
+.item.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-suave)}
+.item .picto{width:40px;height:40px}
+.item .picto svg{width:20px;height:20px}
+.item b{display:block;font-size:17px;line-height:23px}
+.item span{font-size:15px;color:var(--texto-2)}
+.item .tag{margin-left:auto}
+.detalle{display:flex;flex-direction:column;gap:20px;overflow:auto}
+.det-cab{display:flex;align-items:center;gap:16px}
+.det-cab h2{font-size:24px}
+.fuentes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fuente{border-radius:16px;padding:16px;background:var(--fondo);display:flex;flex-direction:column;gap:8px}
+.fuente .de{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--texto-2)}
+.fuente .de svg{width:18px;height:18px}
+.fuente p{font-size:16px;line-height:25px}
+mark{background:var(--ahora);color:var(--texto);border-radius:4px;padding:0 3px;font-weight:700}
+.opciones{display:flex;flex-direction:column;gap:8px}
+.op{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;outline:1px solid var(--borde-control);outline-offset:-1px;text-align:left;font-size:18px;background:#fff}
+.op:hover{background:var(--marca-suave)}
+.op .radio{width:22px;height:22px;border-radius:999px;border:2px solid var(--borde-control);flex:none;display:flex;align-items:center;justify-content:center}
+.op.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-suave)}
+.op.sel .radio{border-color:var(--marca)}
+.op.sel .radio::after{content:'';width:12px;height:12px;border-radius:999px;background:var(--marca)}
+.op small{margin-left:auto;font-size:14px;color:var(--texto-2)}
+.lucia-ve{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;background:var(--fondo)}
+.lucia-ve .txt{font-size:22px;line-height:30px}
+.lucia-ve .et{font-size:13px;font-weight:700;color:var(--texto-2);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px}
+
+/* M-06 */
+.preg-q{font-size:26px;line-height:34px;font-weight:700}
+.aviso-hora{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--ambar-suave);font-size:15px}
+.aviso-hora svg{width:20px;height:20px;color:var(--ambar)}
+.aviso-hora .btn{margin-left:auto}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.extra{border-radius:16px;outline:1px solid var(--borde-sutil);outline-offset:-1px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.extra-cab{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.extra-cab svg{width:20px;height:20px;color:var(--marca)}
+.interr{margin-left:auto;width:48px;height:28px;border-radius:999px;background:var(--borde-control);position:relative;transition:background .15s;flex:none}
+.interr::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;transition:left .15s}
+.interr.on{background:var(--marca)}
+.interr.on::after{left:23px}
+.pictos-sel{display:flex;gap:8px;flex-wrap:wrap}
+.pictos-sel button{width:48px;height:48px;border-radius:12px;background:var(--fondo);display:flex;align-items:center;justify-content:center}
+.pictos-sel button:hover{background:var(--marca-suave)}
+.pictos-sel button.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-suave);color:var(--marca)}
+.segmento{display:flex;background:var(--fondo);border-radius:999px;padding:4px;gap:4px}
+.segmento button{flex:1;height:40px;white-space:nowrap;padding:0 10px;border-radius:999px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.segmento button svg{width:18px;height:18px}
+.segmento button:hover{background:#fff}
+.segmento button.sel{background:#fff;box-shadow:var(--sombra);font-weight:700}
+.segmento button.sel.ok{color:var(--ok)}
+.segmento button.sel.am{color:var(--ambar)}
+/* vista de Lucía (réplica de P-16 / P-18) */
+.tableta{background:var(--fondo);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;outline:6px solid #2A2D33;outline-offset:-6px}
+.tableta .q{font-size:22px;font-weight:700;line-height:28px}
+.resp-caja{border-radius:18px;padding:18px;display:flex;gap:14px;align-items:center;background:#fff;box-shadow:var(--sombra)}
+.resp-caja.segura{background:var(--ok-suave)}
+.resp-caja .t{font-size:22px;line-height:30px;flex:1}
+.resp-caja .picto{width:64px;height:64px;background:#fff}
+.resp-caja .picto svg{width:34px;height:34px}
+.sello{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;padding:4px 12px;border-radius:999px}
+.sello svg{width:16px;height:16px}
+.s-ok{background:#fff;color:var(--ok)}
+.s-am{background:var(--ambar-suave);color:var(--ambar)}
+.cadena-mini{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#fff;border-radius:14px;padding:10px 12px;font-size:14px;box-shadow:var(--sombra)}
+.cadena-mini>span{display:inline-flex;align-items:center;gap:6px}
+.cadena-mini svg{width:16px;height:16px;color:var(--texto-2)}
+.cadena-mini .verdad{color:var(--ok);font-weight:700}.cadena-mini .verdad svg{color:var(--ok)}
+.fuente-l{background:#fff;border-radius:14px;padding:12px 14px;font-size:16px;display:flex;align-items:center;gap:10px;box-shadow:var(--sombra)}
+.fuente-l svg{width:20px;height:20px;color:var(--marca)}
+
+/* M-07 */
+.antes-ahora{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aa{border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.aa .et{font-size:16px;font-weight:700}
+.aa .v{font-size:22px;line-height:28px;font-weight:700}
+.aa-antes{background:var(--nosabe-suave)}
+.aa-ahora{background:var(--ahora-suave)}
+.pasos-sel{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.ps{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;background:#fff;outline:1px solid var(--borde-sutil);outline-offset:-1px;font-size:14px;text-align:center}
+.ps:hover{background:var(--marca-suave)}
+.ps.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-suave)}
+.ps b{font-size:15px}
+.ps .picto{width:40px;height:40px}
+.ps .picto svg{width:22px;height:22px}
+
+/* M-08 */
+.perfil{display:grid;grid-template-columns:1fr 420px;gap:20px;flex:1;min-height:0}
+.ajustes{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start;padding:2px}
+.fila-aj{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--borde-sutil)}
+.fila-aj:last-child{border-bottom:none}
+.fila-aj b{display:block;font-size:17px}
+.fila-aj span{font-size:16px;color:var(--texto-2)}
+.fila-aj .interr{margin-left:auto}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:#fff;outline:1px solid var(--borde-sutil);outline-offset:-1px;text-align:left}
+.tile:hover{background:var(--marca-suave)}
+.tile.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-suave)}
+.tile b{font-size:16px}
+.tile span{font-size:14px;color:var(--texto-2)}
+.tile .ej{height:44px;display:flex;align-items:center;gap:6px}
+.deslizador{display:flex;align-items:center;gap:14px}
+.deslizador input{flex:1;accent-color:var(--marca);height:28px}
+.deslizador .val{min-width:64px;text-align:right;font-weight:700}
+
+/* Experiencia */
+.exp-pasos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.exp{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:16px;background:#fff;box-shadow:var(--sombra)}
+.exp .cara svg{width:44px;height:44px}
+.exp b{font-size:17px;display:block}
+.exp span{font-size:15px;color:var(--texto-2)}
+
+/* toast y diálogo */
+#toast{position:absolute;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--texto);color:#fff;border-radius:999px;padding:14px 24px;font-size:16px;display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.ver{opacity:1;transform:translate(-50%,0)}
+#toast svg{width:20px;height:20px;color:var(--ok-medio)}
+
+/* barra de desarrollo (no es parte del diseño) */
+#indice{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#indice button{background:#2E3138;color:#C9CDD4;font-size:13px;padding:8px 12px;border-radius:8px;line-height:1.2;text-align:left}
+#indice button b{display:block;font-size:12px;color:#8A909A;font-weight:700}
+#indice button:hover{background:#3A3E47}
+#indice button.activo{background:var(--marca);color:#fff}
+#indice button.activo b{color:#C9D5F5}
+
+/* barra lateral plegable */
+#lateral{transition:width .2s ease}
+.logo{justify-content:space-between;padding:0 4px 28px 12px}
+.logo-izq{display:flex;align-items:center;gap:10px}
+.plegar{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--texto-2)}
+.plegar:hover{background:var(--marca-suave);color:var(--marca)}
+.plegar svg{width:22px;height:22px}
+#lateral.plegado{width:84px;padding:28px 12px 20px}
+#lateral.plegado .txt{display:none}
+#lateral.plegado .logo{flex-direction:column;gap:14px;padding:0 0 24px;align-items:center}
+#lateral.plegado .nav button{justify-content:center;padding:0}
+#lateral.plegado .usuario{justify-content:center;padding:10px 0;background:none}
+.nav button svg{width:22px;height:22px}
+/* M-01 */
+.lista-ev .ev{padding:20px 24px}
+.ev .lado{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--texto-2)}
+.ev .lado>svg{width:22px;height:22px}
+.notif{min-width:34px;height:34px;padding:0 10px;border-radius:999px;background:var(--cambio);color:#fff;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.borr{width:34px;height:34px;border-radius:999px;background:var(--nosabe-suave);color:var(--nosabe);display:inline-flex;align-items:center;justify-content:center}
+.borr svg{width:18px;height:18px}
+/* M-02 fecha */
+.fecha-caja{position:relative;display:flex;align-items:center}
+.fecha-caja .entrada{padding-right:60px}
+.fecha-caja .cal{position:absolute;right:6px;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--marca)}
+.fecha-caja .cal:hover{background:var(--marca-suave)}
+.fecha-caja .cal svg{width:22px;height:22px}
+.fecha-caja input[type=date]{position:absolute;right:6px;bottom:0;width:40px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.error-campo{font-size:15px;color:var(--cambio);display:flex;align-items:center;gap:6px}
+.error-campo svg{width:18px;height:18px}
+.entrada::placeholder{color:var(--texto-3)}
+/* M-03 */
+.drop.grande{flex:1;justify-content:center;min-height:300px;gap:16px}
+.drop.grande b{font-size:22px}
+.subidos-cab{display:flex;align-items:center;gap:10px}
+.subidos-cab h2{margin-right:auto}
+.enlace-mini{display:flex;gap:8px}
+/* Experiencia */
+.valoracion{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 24px;text-align:center}
+.valoracion .cara svg{width:120px;height:120px}
+.valoracion .res{font-size:30px;font-weight:700}
+
+/* menú que se oculta del todo */
+#lateral{overflow:hidden;white-space:nowrap}
+#lateral.plegado{width:0;padding:28px 0 20px;border-right:0}
+#lateral.plegado .txt{display:inline}
+#lateral.plegado .logo{flex-direction:row;padding:0 4px 28px 12px}
+#abrirMenu{position:absolute;left:24px;top:28px;z-index:5;width:48px;height:48px;border-radius:12px;background:var(--superficie);box-shadow:var(--sombra);display:none;align-items:center;justify-content:center;color:var(--marca)}
+#abrirMenu:hover{background:var(--marca-suave)}
+#abrirMenu svg{width:22px;height:22px}
+.sin-menu #abrirMenu{display:flex}
+.sin-menu #pantalla{padding-left:92px}
+/* barra común bajo las pestañas */
+.barra-tab{display:flex;align-items:center;gap:12px;min-height:44px;flex:none}
+.barra-tab .sec{font-size:16px}
+.buscar{position:relative;flex:0 1 360px}
+.buscar svg{position:absolute;left:14px;top:12px;width:20px;height:20px;color:var(--texto-2)}
+.buscar .entrada{padding-left:44px;height:44px;font-size:16px}
+.ev.term .fecha{opacity:.7}
+.ev .valor{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--texto)}
+.ev .valor svg{width:34px;height:34px}
+.ev[hidden]{display:none}
+.vacio{padding:40px;text-align:center;color:var(--texto-2);font-size:17px}
+/* personas del evento */
+.persona{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:20px;background:var(--superficie);box-shadow:var(--sombra)}
+.persona .avatar{width:48px;height:48px;font-size:18px}
+.persona b{display:block;font-size:18px}
+.persona .sec{font-size:16px}
+.persona .acc{margin-left:auto;display:flex;gap:10px}
+/* perfil en una caja */
+.perfil-caja{display:flex;flex-direction:column}
+.bloque{display:grid;grid-template-columns:300px 1fr;gap:32px;padding:24px 0;border-bottom:1px solid var(--borde-sutil);align-items:start}
+.bloque:first-child{padding-top:4px}
+.bloque:last-child{border-bottom:none;padding-bottom:4px}
+.bloque h3{font-size:18px;margin-bottom:4px}
+.bloque .tiles{grid-template-columns:repeat(3,1fr)}
+.tile .ej{font-size:15px;color:var(--texto);height:auto;min-height:44px;line-height:20px}
+/* ayuda */
+.guia{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guia .panel{display:flex;flex-direction:column;gap:10px}
+.guia .ej-mal{color:var(--cambio);font-size:16px}.guia .ej-bien{color:var(--ok);font-size:16px;font-weight:700}
+
+/* pictogramas monocolor */
+:root{--picto-fondo:#F1F0EC;--picto-tinta:#4A5260}
+.picto,.mini-foto,.arch .picto,.drop .picto{background:var(--picto-fondo) !important;color:var(--picto-tinta) !important}
+/* terminados más apagados */
+.ev.term{background:#F1F0EC;box-shadow:none}
+.ev.term h3,.ev.term .meta{color:var(--texto-2)}
+.ev.term .fecha{background:#E6E5E0}
+.ev.term:hover{background:var(--marca-suave)}
+/* volver como botón de verdad */
+.migas{margin:0 0 -6px;flex:none}
+.migas button{height:48px;padding:0 20px 0 14px;border-radius:999px;background:var(--superficie);box-shadow:var(--sombra);outline:1px solid var(--borde-sutil);outline-offset:-1px;font-size:17px;gap:8px}
+.migas button svg{width:20px;height:20px}
+.migas button:hover{background:var(--marca-suave)}
+/* menú: separador y opciones sin pantalla */
+.nav-sep2{height:1px;background:var(--borde-sutil);margin:12px 8px}
+/* perfil apilado */
+.preg-perfil{display:flex;flex-direction:column;gap:14px;padding:24px 0;border-bottom:1px solid var(--borde-sutil)}
+.preg-perfil:first-child{padding-top:4px}
+.preg-perfil:last-child{border-bottom:none;padding-bottom:4px}
+.preg-perfil h3{font-size:18px}
+.preg-perfil .sec{margin-top:-8px}
+.opc-perfil{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opc-perfil.dos{grid-template-columns:repeat(2,1fr)}
+.opc{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:#fff;outline:1px solid var(--borde-sutil);outline-offset:-1px;text-align:left}
+.opc:hover{background:var(--marca-suave)}
+.opc.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-suave)}
+.opc .t{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}
+.opc .radio{width:22px;height:22px;border-radius:999px;border:2px solid var(--borde-control);flex:none;display:flex;align-items:center;justify-content:center}
+.opc.sel .radio{border-color:var(--marca)}
+.opc.sel .radio::after{content:'';width:12px;height:12px;border-radius:999px;background:var(--marca)}
+.opc .ej{background:var(--fondo);border-radius:12px;padding:12px;font-size:16px;line-height:24px;display:flex;align-items:center;gap:10px;min-height:64px}
+.opc.sel .ej{background:#fff}
+.opc .ej .picto{width:40px;height:40px}
+.opc .ej .picto svg{width:22px;height:22px}
+.opc .ej ol{margin:0;padding-left:20px}
+
+.velo-m{position:absolute;inset:0;background:rgba(28,36,48,.35);z-index:10}
+.dlg-m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;padding:28px;z-index:11;display:flex;flex-direction:column;gap:4px}
+
+/* barra de scroll discreta */
+*{scrollbar-width:thin;scrollbar-color:#CFCDC6 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CFCDC6;border-radius:999px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#B4B2AB;background-clip:content-box}
+.saber-m{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:var(--fondo);margin-bottom:16px}
+.dlg-m{width:480px !important}
+.autoria{color:#8A909A;font-size:12px;text-align:center;margin-top:-6px}
+
+/* cabecera compacta: título y fecha en una línea; filtros dentro de la fila de pestañas */
+.migas+.cab>div{display:flex;align-items:baseline;gap:16px}
+.migas+.cab h1{font-size:28px}
+.pestanas{align-items:flex-end}
+.pest-der{margin-left:auto;align-self:center;display:flex;align-items:center;gap:10px;padding-bottom:6px}
+.pest-der .buscar{flex:0 0 240px}
+.pest{white-space:nowrap;flex:none}
+.dificil-m{border-radius:16px;outline:1px solid var(--borde-sutil);outline-offset:-1px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.dif-fila{display:flex;align-items:center;gap:14px;font-size:17px}
+.dif-fila .pal{text-decoration:underline;text-decoration-color:var(--marca);text-decoration-thickness:2px;text-underline-offset:4px;color:var(--marca);flex:none}
+.dif-fila>span{flex:1}
+.dif-fila .entrada{flex:1;height:40px}
+
+.dev-volver{display:inline-flex;align-items:center;gap:6px;background:#E9EEFA;color:#1C3A87;font:700 13px Arial,sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;margin-right:10px;align-self:center}
+.dev-volver:hover{background:#fff}
+</style>
+</head>
+<body>
+<div id="escala">
+  <div id="app">
+    <aside id="lateral">
+      <div class="logo"><span class="logo-izq"><span class="logo-marca" id="logoIco"></span><span class="txt">ANTICIPA</span></span><button class="plegar" data-plegar aria-label="Plegar o desplegar el menú" aria-expanded="true"></button></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="usuario"><span class="avatar" style="background:var(--marca-suave);color:var(--marca)">JR</span><div class="txt"><b>Javier Ruiz</b><span>Educador</span></div></div>
+    </aside>
+    <main id="principal"><button id="abrirMenu" data-plegar aria-label="Mostrar el menú"></button>
+      <div id="pantalla"></div>
+      <div id="toast" role="status"></div>
+    </main>
+  </div>
+</div>
+<nav id="indice" aria-label="Pantallas del prototipo"></nav>
+<p class="autoria" id="autoria">Pictogramas: Sergio Palao. Origen: ARASAAC (arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón.</p>
+
+<script>
+const S = (p, extra = '') => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${p}</svg>`;
+const I = {
+  casa: S('<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>'),
+  ayuda: S('<circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.4 2.4 0 0 1 4.6.9c0 1.5-2.2 2-2.2 3.4"/><path d="M12 17.2h.01"/>'),
+  izq: S('<path d="M15 18l-6-6 6-6"/>'), der: S('<path d="M9 18l6-6-6-6"/>'),
+  tic: S('<path d="M20 6L9 17l-5-5"/>', 'stroke-width="3"'),
+  estrella: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.1l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9z" fill="#FFD43B" stroke="#8A5300" stroke-width="1"/></svg>',
+  estrellaOsc: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.1l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9z" fill="currentColor"/></svg>',
+  autobus: S('<rect x="4" y="4" width="16" height="14" rx="2.5"/><path d="M4 11h16M6.5 18v2M17.5 18v2"/><path d="M8 15h.01M16 15h.01" stroke-width="2.8"/>'),
+  museo: S('<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'),
+  dino: S('<path d="M4 19v-3c0-3 2-5 5-5h5c1.5 0 2.5-1 2.5-2.5V6a2 2 0 0 1 2-2h1a1.5 1.5 0 0 1 0 3h-1v2.5c0 3-2 5-4.5 5.5V19M9 15v4M4 15l-2 1"/>'),
+  comer: S('<path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M16 3v18M16 3c2.4 0 3.5 2 3.5 4.8S18.4 12.5 16 12.5"/>'),
+  mineral: S('<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l4-6 4 6-4 12"/>'),
+  reloj: S('<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/>'),
+  lugar: S('<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'),
+  personas: S('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/>'),
+  bano: S('<circle cx="7" cy="5" r="2"/><circle cx="17" cy="5" r="2"/><path d="M5 9h4l1 6H8l-.5 6h-1L6 15H4zM15 9h4v6h-1l-.5 6h-1L16 15h-1z"/><path d="M12 3v18"/>'),
+  volver: S('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  mochila: S('<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 13h6"/>'),
+  botella: S('<path d="M10 2h4v3l1.5 2.5V20a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V7.5L10 5z"/><path d="M8.5 12h7"/>'),
+  abrigo: S('<path d="M8 3l4 3 4-3 4 4-2 3v11H6V10L4 7z"/><path d="M12 6v15"/>'),
+  tarjeta: S('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><path d="M13 10.5h5M13 13.5h3"/>'),
+  bocadillo: S('<path d="M3 11c0-3 4-5 9-5s9 2 9 5H3z"/><path d="M3 14h18M4 17h16a0 0 0 0 1 0 0c0 1.5-1.5 2-3 2H7c-1.5 0-3-.5-3-2z"/>'),
+  cuando: S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  ruido: S('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
+  manos: S('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-2-3.5a1.4 1.4 0 0 1 2.3-1.6L8 14"/>'),
+  tiempo: S('<path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/>'),
+  microfono: S('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'),
+  teclado: S('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
+  enlace: S('<path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1-1"/>'),
+  aviso: S('<path d="M12 4v10M12 19h.01"/>', 'stroke-width="3"'),
+  pregunta: S('<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01"/>', 'stroke-width="2.6"'),
+  enviar: S('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'),
+  plan: S('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 'stroke-width="2.4"'),
+  cuentanos: S('<circle cx="12" cy="12" r="9.5"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>', 'stroke-width="2.2"'),
+  guardarropa: S('<path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .7-2 2v1"/><path d="M12 11L3 18h18z"/>'),
+};
+
+const cara = (boca, col) => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${col}" stroke="#1C2430" stroke-width="2.5"/><circle cx="17" cy="19" r="2.6" fill="#1C2430"/><circle cx="31" cy="19" r="2.6" fill="#1C2430"/><path d="${boca}" fill="none" stroke="#1C2430" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+const CARAS = [
+  ['Muy bien', cara('M14 28c3 6 17 6 20 0', '#B3D1BC')],
+  ['Bien', cara('M16 29c3 3 13 3 16 0', '#E6F4EA')],
+  ['Regular', cara('M16 31h16', '#FFF3DC')],
+  ['Mal', cara('M16 33c3-4 13-4 16 0', '#FCE4E2')],
+];
+
+Object.assign(I, {
+  mas: S('<path d="M12 5v14M5 12h14"/>'),
+  subir: S('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
+  doc: S('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+  imagen: S('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
+  calendario: S('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  lapiz: S('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  ojo: S('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  persona: S('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'),
+  campana: S('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'),
+  cerrar: S('<path d="M18 6L6 18M6 6l12 12"/>'),
+  alerta: S('<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/>'),
+  contradice: S('<path d="M7 4L3 8l4 4M3 8h12M17 12l4 4-4 4M21 16H9"/>'),
+  completo: S('<circle cx="12" cy="12" r="9.5"/><path d="M8 12.5l2.7 2.7L16 10"/>'),
+  falta: S('<circle cx="12" cy="12" r="9.5" stroke-dasharray="3 3"/><path d="M12 8v5M12 16h.01"/>'),
+  globo: S('<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/>'),
+  escudo: S('<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>'),
+  reloj2: S('<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>'),
+  intercambio: S('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'),
+  enviar2: S('<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>'),
+  fiesta: S('<path d="M4 20l4-12 8 8z"/><path d="M14 4l1 2M19 5l-2 2M20 10l-2-.5M11 3.5l.5 2.5"/>'),
+  medico: S('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M12 10.5v6M9 13.5h6"/>'),
+  ajustes: S('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
+  voz: S('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  texto: S('<path d="M4 7V5h16v2M12 5v14M9 19h6"/>'),
+  lluvia: S('<path d="M7 15a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18.5 8 3.5 3.5 0 0 1 18 15z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/>'),
+  colegio: S('<path d="M3 10l9-6 9 6"/><path d="M5 9.5V20h14V9.5M10 20v-5h4v5"/>'),
+});
+
+/* ---------- DATOS (coherentes con el prototipo de Lucía) ---------- */
+const PASOS = [
+  { nombre: 'Autobús', titulo: 'Vamos en autobús al museo', hora: 'A las 9 de la mañana', icono: 'autobus', fondo: '#E9EEFA' },
+  { nombre: 'Museo', titulo: 'Llegamos al museo', hora: 'A las 10 menos cuarto', icono: 'museo', fondo: '#EEF0F3' },
+  { nombre: 'Dinosaurios', titulo: 'Vemos los dinosaurios', hora: 'A las 10 de la mañana', icono: 'dino', fondo: '#F8E2A0' },
+  { nombre: 'Comer', titulo: 'Comemos el bocadillo', hora: 'A las 11 y media', icono: 'comer', fondo: '#FFF3DC' },
+  { nombre: 'Taller', titulo: 'Taller de fósiles', hora: 'A las 12 del mediodía', icono: 'mineral', fondo: '#FCE4E2' },
+  { nombre: 'Autobús', titulo: 'Volvemos en autobús', hora: 'A la 1 y cuarto', icono: 'autobus', fondo: '#E9EEFA' },
+  { nombre: 'Llegada', titulo: 'Llegamos al centro', hora: 'A las 2 de la tarde', icono: 'casa', fondo: '#E6F4EA' },
+];
+
+const st = {
+  p: 'M-01',
+  ev: 'museo',
+  dlg: null,
+  tabEv: 'prox',
+  plegado: false,
+  filtroRev: 'contra',
+  verEnlace: false,
+  filtroEv: 'todos',
+  avisoEnviado: false,
+  w: { notas: '', nombre: '', tipo: 'Excursión', fecha: '', para: true, archivos: [], enlace: '' },
+  revSel: 'vuelta',
+  rev: {
+    vuelta: { grupo: 'contra', titulo: 'Hora de vuelta', sub: 'Dos documentos dicen horas distintas', icono: 'reloj2',
+      fuentes: [
+        { de: 'Circular para familias · página 1', icono: 'doc', txt: 'Saldremos del museo a la 1 y cuarto y <mark>llegaremos al centro a las 14:00</mark>.' },
+        { de: 'Programa del museo · página 2', icono: 'doc', txt: 'Recogida del grupo en la puerta principal. <mark>Llegada estimada al centro: 14:30</mark>.' } ],
+      ops: [ ['A las 2 de la tarde', 'Circular'], ['A las 2 y media de la tarde', 'Programa'], ['Todavía no lo sabemos', ''] ],
+      sel: 0, lucia: v => v === 2 ? 'Todavía no sabemos a qué hora volvemos.' : 'Llegamos al centro ' + ['a las 2 de la tarde', 'a las 2 y media de la tarde'][v] + '.' },
+    dia: { grupo: 'contra', titulo: 'Día de la visita', sub: 'La circular dice lunes y el museo cierra los lunes', icono: 'calendario',
+      fuentes: [
+        { de: 'Circular para familias · página 1', icono: 'doc', txt: 'La visita al museo será el <mark>lunes 14 de diciembre</mark>.' },
+        { de: 'Web del museo · Horarios', icono: 'globo', txt: 'Abierto de martes a domingo. <mark>Cerrado los lunes</mark>.' } ],
+      ops: [ ['El viernes 18 de diciembre', 'Reserva del museo'], ['El lunes 14 de diciembre', 'Circular'], ['Todavía no lo sabemos', ''] ],
+      sel: 0, lucia: v => v === 2 ? 'Todavía no sabemos qué día vamos.' : 'Vamos ' + ['el viernes 18 de diciembre', 'el lunes 14 de diciembre'][v] + '.' },
+    comer: { grupo: 'falta', titulo: 'Dónde comemos', sub: 'Ningún documento lo dice', icono: 'comer',
+      ops: [ ['En el parque, con el bocadillo', ''], ['En la cafetería del museo', ''], ['Todavía no lo sabemos', ''] ],
+      sel: 0, lucia: v => ['Comemos en el parque. Llevamos bocadillo.', 'Comemos en la cafetería del museo.', 'Todavía no sabemos dónde comemos.'][v] },
+    lluvia: { grupo: 'falta', titulo: 'Qué pasa si llueve', sub: 'Ningún documento lo dice', icono: 'lluvia',
+      ops: [ ['Vamos igual. El museo es cubierto', ''], ['Se cambia el día', ''], ['Todavía no lo sabemos', ''] ],
+      sel: 0, lucia: v => ['Si llueve, vamos igual. El museo es cubierto.', 'Si llueve, la excursión se cambia de día.', 'Todavía no sabemos qué pasa si llueve.'][v] },
+    salida: { grupo: 'ok', titulo: 'Hora de salida', sub: 'A las 9 de la mañana · Circular', icono: 'autobus', lucia: () => 'Salimos a las 9 de la mañana.' },
+    lugar: { grupo: 'ok', titulo: 'Lugar de salida', sub: 'Puerta del centro · Circular', icono: 'lugar', lucia: () => 'Salimos desde la puerta del centro.' },
+    llevar: { grupo: 'ok', titulo: 'Qué llevar', sub: 'Bocadillo, botella, abrigo, tarjeta · Circular', icono: 'mochila', lucia: () => 'Lleva bocadillo, botella de agua, abrigo y tu tarjeta.' },
+    bano: { grupo: 'ok', titulo: 'Baño en el museo', sub: 'Sí, en la planta baja · Web del museo', icono: 'bano', lucia: () => 'Sí, hay baño en la planta baja.' },
+    ruido: { grupo: 'ok', titulo: 'Ruido en las salas', sub: 'Salas tranquilas · Web del museo', icono: 'ruido', lucia: () => 'No hay mucho ruido. Es una sala grande y tranquila.' },
+  },
+  filtroPreg: 'sin',
+  pregSel: 'tocar',
+  preg: {
+    tocar: { q: '¿Puedo tocar los huesos?', icono: 'manos', paso: 'Dinosaurios', cuando: 'Hace 10 minutos', estado: 'sin', txt: '', picto: null, enlace: false, url: '' },
+    comer: { q: '¿Dónde comemos?', icono: 'comer', paso: 'Comer', cuando: 'Hace 25 minutos', estado: 'sin', txt: '', picto: null, enlace: false, url: '' },
+    cuando: { q: '¿A qué hora volvemos?', icono: 'reloj2', paso: 'Autobús', cuando: 'Ayer', estado: 'sin', txt: 'Volvemos a las 14:00 o 14:30.', picto: 'reloj', enlace: false, url: '' },
+    bano: { q: '¿Hay baño en el museo?', icono: 'bano', paso: 'Museo', cuando: 'Ayer', estado: 'resp', por: 'javier', txt: 'Sí. Los baños están en la planta de abajo.', picto: 'bano', enlace: true, url: 'museo.es/visita' },
+    ruido: { q: '¿Hay mucho ruido?', icono: 'ruido', paso: 'Dinosaurios', cuando: 'Ayer', estado: 'resp', por: 'anticipa', txt: 'No mucho. Es una sala grande y tranquila.', picto: 'ruido', enlace: false, url: '' },
+    tiempo: { q: '¿Cuánto tiempo estamos?', icono: 'tiempo', paso: 'Dinosaurios', cuando: 'Ayer', estado: 'resp', por: 'anticipa', txt: 'Estamos un rato. Después vamos a comer.', picto: 'tiempo', enlace: false, url: '' },
+    donde: { q: '¿Dónde dejo el abrigo?', icono: 'abrigo', paso: 'Museo', cuando: 'Ayer', estado: 'resp', por: 'anticipa', txt: 'Lo dejas en el guardarropa. Te lo devuelven al salir.', dificil: { palabra: 'guardarropa', explica: 'Un sitio del museo para dejar el abrigo y la mochila.' }, picto: 'guardarropa', enlace: false, url: '' },
+    quien: { q: '¿Con quién voy?', icono: 'personas', paso: 'Autobús', cuando: 'Hace 2 días', estado: 'resp', por: 'anticipa', txt: 'Vas con Javier y con Ana.', picto: 'personas', enlace: false, url: '' },
+    casa: { q: '¿Cómo vuelvo a casa?', icono: 'volver', paso: 'Llegada', cuando: 'Hace 2 días', estado: 'resp', por: 'anticipa', txt: 'Vuelves en el autobús con tu grupo.', picto: 'autobus', enlace: false, url: '' },
+  },
+  cambio: { paso: 4, nuevo: 'Sala de los minerales', porque: 'El taller está cerrado ese día.' },
+  perfil: { formato: 'frase', detalle: 'justo', apoyo: 'pictos', letra: 26, diaAntes: true },
+};
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const ico = (n, cls = '') => `<span class="${cls}">${I[n] || ''}</span>`;
+const picto = (n, fondo, cls = '') => `<span class="picto ${cls}" style="${fondo ? 'background:' + fondo : ''}">${I[n] || ''}</span>`;
+function toast(t) { const el = $('#toast'); el.innerHTML = I.tic + t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 2600); }
+function ir(p, extra) { $('#toast').classList.remove('ver'); st.p = p; if (extra) Object.assign(st, extra); pintar(); }
+const cuentaM = g => Object.values(st.rev).filter(x => x.grupo === g).length;
+const cuentaPM = e => Object.values(st.preg).filter(x => x.estado === e).length;
+const cuenta = g => st.ev === 'museo' ? cuentaM(g) : 0;
+const cuentaP = e => st.ev === 'museo' ? cuentaPM(e) : 0;
+
+/* Hora en Lectura Fácil: detecta "14:00", "14.30", "9:15"... */
+function horaFacil(h, m) {
+  h = +h; m = +m;
+  const parte = h < 12 ? 'de la mañana' : h < 13 ? 'del mediodía' : h < 21 ? 'de la tarde' : 'de la noche';
+  let h12 = h % 12 || 12, txt;
+  if (m === 0) txt = `${h12}`;
+  else if (m === 15) txt = `${h12} y cuarto`;
+  else if (m === 30) txt = `${h12} y media`;
+  else if (m === 45) { h12 = (h12 % 12) + 1; txt = `${h12} menos cuarto`; }
+  else txt = `${h12} y ${m}`;
+  return (h12 === 1 ? 'a la ' : 'a las ') + txt + (m === 0 || m === 30 ? ' ' + parte : '');
+}
+const RE_HORA = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/;
+function facilitar(t) { return t.replace(new RegExp('(\\ba\\s+las?\\s+)?' + RE_HORA.source, 'gi'), (_, pre, h, m) => horaFacil(h, m)); }
+
+/* Fecha flexible: "viernes 18", "18/12", "18 dic"... */
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function entenderFecha(t) {
+  const m = (t || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  const d = new Date(+m[3], +m[2] - 1, +m[1]);
+  return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null;
+}
+function formatearTecleo(v) {
+  const n = v.replace(/\D/g, '').slice(0, 8);
+  return n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n;
+}
+const fechaTexto = d => `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+
+/* ---------- barra lateral ---------- */
+function pintarNav() {
+  const enCrear = ['M-02', 'M-03', 'M-04'].includes(st.p);
+  const S2 = p => S(p);
+  const opc = [
+    ['M-01', I.casa, 'Inicio', !enCrear],
+    ['M-02', I.mas, 'Crear evento', enCrear, 'nuevo'],
+    'sep',
+    ['', I.campana, 'Notificaciones'],
+    ['', I.calendario, 'Calendario'],
+    ['', I.doc, 'Plantillas'],
+    'sep',
+    ['', I.ajustes, 'Ajustes'],
+    ['', I.pregunta, 'Ayuda'],
+  ];
+  $('#nav').innerHTML = opc.map(o => o === 'sep' ? '<div class="nav-sep2"></div>' : `<button class="${o[3] ? 'activo' : ''}" ${o[4] ? 'data-nuevo-ev' : o[0] ? `data-ir="${o[0]}"` : ''}>${o[1]}<span class="txt">${o[2]}</span></button>`).join('');
+  $('#lateral').classList.toggle('plegado', !!st.plegado);
+  $('#app').classList.toggle('sin-menu', !!st.plegado);
+  $('#lateral [data-plegar]').innerHTML = I.izq;
+  $('#lateral [data-plegar]').setAttribute('aria-label', 'Ocultar el menú');
+  $('#abrirMenu').innerHTML = S('<path d="M4 6h16M4 12h16M4 18h16"/>');
+}
+
+/* ---------- vista previa con aspecto de la app de Lucía ---------- */
+function vistaLucia(q) {
+  const seguro = q.enlace && q.url;
+  let cuerpo;
+  if (q.nolose) cuerpo = `<div class="resp-caja"><span class="picto" style="background:var(--nosabe-suave)">${I.pregunta}</span><div class="t"><b>No lo sé</b></div></div>`;
+  else cuerpo = `<div class="resp-caja ${seguro ? 'segura' : ''}"><div class="t">${q.txt ? facilitar(q.txt) : '<span style="color:var(--texto-3)">Escribe la respuesta…</span>'}</div>${q.picto ? picto(q.picto) : ''}</div>
+    ${seguro ? `<div class="cadena-mini"><span>${I.globo}<b>${q.url}</b> lo dice</span>${I.der}<span><span class="avatar" style="width:26px;height:26px;font-size:12px;background:var(--marca-suave);color:var(--marca)">J</span>Javier lo ha mirado</span>${I.der}<span class="verdad">${I.tic}Es verdad</span></div>` : ''}`;
+  return `<div class="tableta"><div class="previa-et">${I.ojo}Así lo verá Lucía</div><div class="q">${q.q}</div>${cuerpo}</div>`;
+}
+
+/* ---------- pantallas ---------- */
+const P = {};
+
+const PASOS_MED = [
+  { nombre: 'Salida', titulo: 'Salimos del centro', hora: 'A las 9 y media', icono: 'casa' },
+  { nombre: 'Llegada', titulo: 'Llegamos al centro de salud', hora: 'A las 10 de la mañana', icono: 'medico' },
+  { nombre: 'Esperar', titulo: 'Esperamos nuestro turno', hora: 'A las 10 y cuarto', icono: 'tiempo' },
+  { nombre: 'Volver', titulo: 'Volvemos al centro', hora: 'A las 11 y media', icono: 'volver' },
+];
+const pasosEv = () => st.ev === 'museo' ? PASOS : PASOS_MED;
+const EVENTOS_M = [
+  { id: 'museo', g: 'prox', dia: 18, mes: 'dic', nombre: 'Excursión al museo', meta: 'Viernes 18 de diciembre', icono: 'museo', pend: true },
+  { id: 'medico', g: 'prox', dia: 21, mes: 'dic', nombre: 'Ir al médico', meta: 'Lunes 21 de diciembre', icono: 'medico' },
+  { id: 'fiesta', g: 'borr', dia: 23, mes: 'dic', nombre: 'Fiesta de Navidad', meta: 'Miércoles 23 de diciembre · Faltan los materiales', icono: 'fiesta', fecha: '23/12/2026', tipo: 'Fiesta' },
+  { id: 'biblio', g: 'borr', dia: 12, mes: 'ene', nombre: 'Visita a la biblioteca', meta: 'Martes 12 de enero · Faltan los materiales', icono: 'doc', fecha: '12/01/2027', tipo: 'Excursión' },
+  { id: 'granja', g: 'term', dia: 27, mes: 'nov', nombre: 'Visita a la granja', meta: 'Viernes 27 de noviembre', icono: 'comer', cara: 0, saber: ['Dónde dejar el abrigo'] },
+  { id: 'cocina', g: 'term', dia: 20, mes: 'nov', nombre: 'Taller de cocina', meta: 'Viernes 20 de noviembre', icono: 'comer', cara: 2, saber: ['Si había ruido', 'Cuánto había que esperar'] },
+  { id: 'dentista', g: 'term', dia: 12, mes: 'nov', nombre: 'Ir al dentista', meta: 'Jueves 12 de noviembre', icono: 'medico', cara: 1, saber: ['Nada, lo sabía todo'] },
+];
+P['M-01'] = () => {
+  const pend = cuentaM('contra') + cuentaM('falta') + cuentaPM('sin');
+  const tabs = [['prox', 'Próximos', 'calendario'], ['borr', 'Borradores', 'lapiz'], ['term', 'Terminados', 'tic']];
+  const lista = EVENTOS_M.filter(e => e.g === st.tabEv);
+  const lado = e => e.g === 'term' ? `<span class="valor">${CARAS[e.cara][1]}${CARAS[e.cara][0]}</span>`
+    : e.pend && pend ? `<span class="notif" aria-label="${pend} cosas por revisar">${pend}</span>` : '';
+  return `
+  <div class="cab">
+    <div><h1>Hola, Javier</h1><p>Tus eventos</p></div>
+    <div class="cab-acc"><button class="btn btn-pri" data-nuevo-ev>${I.mas}Crear evento</button></div>
+  </div>
+  <div class="barra-tab">
+    <div class="chips">${tabs.map(([k, t, i]) => `<button class="chip ${st.tabEv === k ? 'sel' : ''}" data-tabev="${k}">${st.tabEv === k ? I.tic : I[i]}${t}<span class="num">${EVENTOS_M.filter(e => e.g === k).length}</span></button>`).join('')}</div>
+    <span style="flex:1"></span>
+    <label class="buscar">${I.lupa || S('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input class="entrada" data-buscarev placeholder="Buscar un evento" aria-label="Buscar un evento"></label>
+  </div>
+  <div class="lista-ev" id="listaEv">
+    ${lista.map(e => `<button class="ev ${e.g === 'term' ? 'term' : ''}" data-abrir="${e.id}" data-nombre="${e.nombre.toLowerCase()}">
+      <span class="fecha"><b>${e.dia}</b><span>${e.mes}</span></span>
+      ${picto(e.icono)}
+      <div><h3>${e.nombre}</h3><div class="meta">${e.meta}</div></div>
+      <span class="lado">${lado(e)}${I.der}</span>
+    </button>`).join('')}
+    <div class="vacio" id="sinRes" hidden>No hay ningún evento con ese nombre.</div>
+  </div>
+  ${st.dlg ? (() => { const e = EVENTOS_M.find(x => x.id === st.dlg); return `<div class="velo-m" data-cerrardlg></div><div class="dlg-m panel" role="dialog" aria-label="Valoración de ${e.nombre}">
+    <div class="sec">${e.meta}</div><h2>${e.nombre}</h2>
+    <div class="valoracion" style="padding:16px 0"><span class="sec">Cómo le fue a Lucía</span><span class="cara">${CARAS[e.cara][1]}</span><span class="res">${CARAS[e.cara][0]}</span></div>
+    <div class="saber-m"><b>Le habría gustado saber antes</b><div class="chips">${e.saber.map(t => `<span class="tag t-marca" style="height:34px;font-size:15px">${t}</span>`).join('')}</div></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn btn-pri" data-cerrardlg>Cerrar</button></div></div>`; })() : ''}`;
+};
+
+function asistente(n) {
+  const nombres = ['Datos básicos', 'Materiales', 'Lo que falta y revisar'];
+  return `<div class="pasos-asis">${nombres.map((t, i) => `${i ? '<span class="pa-linea"></span>' : ''}<span class="pa ${i < n ? 'hecho' : i === n ? 'activo' : ''}"><span class="c">${i < n ? I.tic : i + 1}</span>${t}</span>`).join('')}</div>`;
+}
+function cabCrear(sub) {
+  return `<div class="migas"><button data-ir="M-01">${I.izq}Inicio</button></div>
+  <div class="cab"><div>
+    <h1>Crear evento</h1><p>${sub}</p></div></div>`;
+}
+
+P['M-02'] = () => {
+  const w = st.w, f = entenderFecha(w.fecha);
+  const tipos = [['Excursión', 'autobus'], ['Médico', 'medico'], ['Fiesta', 'fiesta'], ['Otro', 'mas']];
+  return `${cabCrear('Empieza por lo básico. Lo podrás cambiar después.')}
+  ${asistente(0)}
+  <div class="asis una">
+    <div class="panel panel-pad asis-form form-2">
+      <div class="campo"><label for="nombre">Nombre del evento</label>
+        <input id="nombre" class="entrada" data-w="nombre" value="${w.nombre}" placeholder="Por ejemplo: Excursión al museo" autocomplete="off">
+</div>
+      <div class="campo"><label for="fecha">Fecha</label>
+        <div class="fecha-caja"><input id="fecha" class="entrada" data-w="fecha" value="${w.fecha}" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off">
+          <button class="cal" data-cal aria-label="Elegir en el calendario">${I.calendario}</button>
+          <input type="date" id="fechaSel" tabindex="-1" aria-hidden="true" min="2026-12-07"></div>
+        <span id="fechaErr">${w.fecha.length === 10 && !f ? `<span class="error-campo">${I.alerta}Esa fecha no existe</span>` : ''}</span></div>
+      <div class="campo"><span class="etq">Tipo</span>
+        <div class="chips">${tipos.map(([t, i]) => `<button class="chip ${w.tipo === t ? 'sel' : ''}" data-tipo="${t}">${w.tipo === t ? I.tic : I[i]}${t}</button>`).join('')}</div></div>
+      <div class="campo"><span class="etq">Para quién</span>
+        <div class="chips"><button class="chip ${w.para ? 'sel' : ''}" data-para>${w.para ? I.tic : ''}<span class="avatar" style="width:26px;height:26px;font-size:12px">L</span>Lucía</button>
+        <button class="chip" data-toast="Aquí podrías añadir a otra persona">${I.mas}Añadir persona</button></div></div>
+    </div>
+  </div>
+  <div class="pie"><button class="btn btn-ter" data-ir="M-01">Cancelar</button>
+    <button class="btn btn-pri" data-ir="M-03" ${w.nombre.trim() && f && w.para ? '' : 'disabled'} id="sig1">Siguiente: Materiales${I.der}</button></div>`;
+};
+
+P['M-03'] = () => {
+  const w = st.w, hay = w.archivos.length;
+  const enlaceMini = `<div class="enlace-mini"><input id="enlace" class="entrada" data-w="enlace" value="${w.enlace}" placeholder="https://www.museo.es/visita" autocomplete="off"><button class="btn btn-ton" data-enlace>Añadir</button></div>`;
+  return `${cabCrear('Sube lo que tengas: circulares, programas, fotos o enlaces. ANTICIPA saca los datos por ti.')}
+  ${asistente(1)}
+  <div class="asis una" style="${hay ? '' : 'align-items:stretch'}">
+    ${hay ? `<div class="panel panel-pad" style="display:flex;flex-direction:column;gap:16px">
+      <div class="subidos-cab"><h2>Materiales subidos · ${hay}</h2>
+        <button class="btn btn-sec btn-peq" data-subir>${I.mas}Añadir archivo</button>
+        <button class="btn btn-ter btn-peq" data-verenlace>${I.enlace}Añadir enlace</button></div>
+      ${st.verEnlace ? enlaceMini : ''}
+      <div class="archivos">${w.archivos.map((a, i) => `<div class="arch">
+        <span class="picto">${I[a.tipo]}</span>
+        <div><b>${a.nombre}</b><span>${a.ext}</span></div>
+        <div class="der"><button class="x" data-quitar="${i}" aria-label="Quitar ${a.nombre}">${I.cerrar}</button></div></div>`).join('')}</div>
+      <div class="campo"><label for="notas">Información que no está en los documentos <span style="font-weight:400;color:var(--texto-2)">(opcional)</span></label>
+        <textarea id="notas" class="entrada" data-w="notas" style="min-height:88px" placeholder="Por ejemplo: Ana también viene. Llevamos cascos por si hay mucho ruido.">${w.notas || ''}</textarea></div>
+    </div>` : `<div class="panel panel-pad asis-form">
+      <button class="drop grande" id="drop" data-subir>
+        ${picto('subir', '', 'picto-g')}
+        <b>Arrastra aquí los documentos o las fotos</b>
+        <span class="sec">PDF, Word, fotos o vídeos. También puedes hacer una foto a un papel.</span>
+        <span class="btn btn-sec">${I.doc}Elegir archivos</span>
+      </button>
+      <div class="campo"><label for="enlace">O pega un enlace</label>${enlaceMini}</div>
+      <div class="campo"><label for="notas">Información que no está en los documentos <span style="font-weight:400;color:var(--texto-2)">(opcional)</span></label>
+        <textarea id="notas" class="entrada" data-w="notas" style="min-height:88px" placeholder="Por ejemplo: Ana también viene. Llevamos cascos por si hay mucho ruido.">${w.notas || ''}</textarea></div>
+    </div>`}
+  </div>
+  <div class="pie"><button class="btn btn-sec" data-ir="M-02">${I.izq}Atrás: Datos básicos</button>
+    <button class="btn btn-pri" data-ir="M-04" ${hay ? '' : 'disabled'}>Siguiente: Lo que falta${I.der}</button></div>`;
+};
+
+P['M-04'] = () => {
+  const mal = [['calendario', 'Día de la visita', 'La circular dice lunes 14 y el museo cierra los lunes', 'contra'], ['reloj2', 'Hora de vuelta', '14:00 o 14:30', 'contra'], ['comer', 'Dónde comemos', 'Ningún documento lo dice', 'falta'], ['lluvia', 'Qué pasa si llueve', 'Ningún documento lo dice', 'falta']];
+  return `${cabCrear('Esto es lo que hay que revisar. Puedes hacerlo ahora o después.')}
+  ${asistente(2)}
+  <div class="asis una">
+    <div class="panel panel-pad" style="display:flex;flex-direction:column;gap:6px">
+      <h2 style="margin-bottom:6px">Hay que revisar ${mal.length} datos</h2>
+      <div class="encontrado">
+        ${mal.map(([i, k, v, g]) => `<div class="enc">${picto(i, g === 'contra' ? 'var(--cambio-suave)' : 'var(--ambar-suave)')}<span class="k" style="color:var(--texto);font-weight:700">${k}</span><span class="v" style="font-weight:400;color:var(--texto-2)">${v}</span>${g === 'contra' ? `<span class="tag t-cambio">${I.contradice}Se contradice</span>` : `<span class="tag t-ambar">${I.falta}Falta</span>`}</div>`).join('')}
+      </div>
+      <p class="sec" style="margin-top:10px">Los podrás resolver en «Revisar información» después de crear el evento.</p>
+    </div>
+  </div>
+  <div class="pie"><button class="btn btn-sec" data-ir="M-03">${I.izq}Atrás: Materiales</button>
+    <button class="btn btn-pri" data-crear>${I.tic}Crear evento</button></div>`;
+};
+
+/* --- hub del evento --- */
+const evAbierto = () => EVENTOS_M.find(e => e.id === st.ev);
+function cabEvento(pest) {
+  const contra = cuenta('contra'), falta = cuenta('falta'), sin = cuentaP('sin');
+  const ps = [['M-05', 'Revisar información', contra + falta], ['M-06', 'Preguntas', sin], ['M-07', 'Avisar de un cambio', 0], ['PER', 'Personas', 0]];
+  return `<div class="migas"><button data-ir="M-01">${I.izq}Inicio</button></div>
+  <div class="cab"><div>
+      <h1>${evAbierto().nombre}</h1><p>${evAbierto().meta}</p></div></div>
+  <div class="pestanas">${ps.map(([k, t, n]) => `<button class="pest ${pest === k ? 'activo' : ''}" data-ir="${k}">${t}${n ? `<span class="num n-cambio">${n}</span>` : ''}</button>`).join('')}</div>`;
+}
+
+P['M-05'] = () => {
+  if (st.ev !== 'museo') return `${cabEvento('M-05')}<div class="barra-tab"></div><div class="panel panel-pad" style="display:flex;justify-content:center;padding:48px"><div class="alerta a-ok"><span class="circ">${I.tic}</span><div><b>Todo revisado</b><span>No queda nada que se contradiga ni que falte.</span></div></div></div>`;
+  const r = st.rev;
+  if (!cuenta(st.filtroRev)) st.filtroRev = cuenta('contra') ? 'contra' : 'falta';
+  const enFiltro = Object.entries(r).filter(([, v]) => v.grupo === st.filtroRev);
+  if (!(r[st.revSel] && r[st.revSel].grupo === st.filtroRev) && enFiltro.length) st.revSel = enFiltro[0][0];
+  const sel = enFiltro.length ? r[st.revSel] : null;
+  const grupos = [['contra', 'Se contradice', 'contradice', 'var(--cambio)', 'var(--cambio-suave)'], ['falta', 'Falta', 'falta', 'var(--ambar)', 'var(--ambar-suave)']];
+  const tagDe = g => g === 'contra' ? `<span class="tag t-cambio">${I.contradice}Se contradice</span>` : g === 'falta' ? `<span class="tag t-ambar">${I.falta}Falta</span>` : `<span class="tag t-ok">${I.tic}Completo</span>`;
+  let det;
+  if (!sel || sel.grupo === 'ok') {
+    det = `<div class="alerta a-ok" style="margin:auto"><span class="circ">${I.tic}</span><div><b>Todo revisado</b><span>No queda nada que se contradiga ni que falte.</span></div></div>`;
+  } else {
+    det = `<div class="det-cab">${picto(sel.icono, sel.grupo === 'contra' ? 'var(--cambio-suave)' : 'var(--ambar-suave)', 'picto-g')}<div><h2>${sel.titulo}</h2><p class="sec">${sel.sub}</p></div><span style="margin-left:auto">${tagDe(sel.grupo)}</span></div>
+      ${sel.fuentes ? `<div><div class="etq" style="margin-bottom:8px">Qué dice cada documento</div><div class="fuentes">${sel.fuentes.map(f => `<div class="fuente"><span class="de">${I[f.icono]}${f.de}</span><p>${f.txt}</p></div>`).join('')}</div></div>` : `<div class="alerta a-ambar"><span class="circ">${I.falta}</span><div><b>Ningún documento lo dice</b><span>Elige una opción o márcalo como «todavía no lo sabemos».</span></div></div>`}
+      <div><div class="etq" style="margin-bottom:8px">¿Cuál es el dato correcto?</div>
+        <div class="opciones">${sel.ops.map(([t, f], i) => `<button class="op ${sel.sel === i ? 'sel' : ''}" data-op="${i}"><span class="radio"></span>${t}${f ? `<small>Según: ${f}</small>` : ''}</button>`).join('')}</div></div>
+      <div style="display:flex;justify-content:flex-end"><button class="btn btn-pri" data-guardarrev>${I.tic}Guardar</button></div>`;
+  }
+  if (!sel) return `${cabEvento('M-05')}<div class="barra-tab"></div><div class="panel panel-pad" style="display:flex;justify-content:center;padding:48px">${det}</div>`;
+  const fil = [['contra', 'Se contradice'], ['falta', 'Falta']];
+  return `${cabEvento('M-05')}
+  <div class="barra-tab chips">${fil.map(([k, t]) => `<button class="chip ${st.filtroRev === k ? 'sel' : ''}" data-filtror="${k}">${st.filtroRev === k ? I.tic : ''}${t}<span class="num">${cuenta(k)}</span></button>`).join('')}</div>
+  <div class="dos">
+    <div class="col-lista">
+      ${enFiltro.map(([k, v]) => `<button class="item ${st.revSel === k ? 'sel' : ''}" data-rev="${k}">${picto(v.icono)}<div><b>${v.titulo}</b><span>${v.sub}</span></div></button>`).join('')}
+    </div>
+    <div class="panel panel-pad detalle">${det}</div>
+  </div>`;
+};
+
+P['M-06'] = () => {
+  if (st.ev !== 'museo') return `${cabEvento('M-06')}<div class="barra-tab"></div><div class="panel panel-pad" style="display:flex;justify-content:center;padding:48px"><div class="alerta a-ok"><span class="circ">${I.tic}</span><div><b>Lucía todavía no ha preguntado nada</b><span>Sus preguntas aparecerán aquí.</span></div></div></div>`;
+  const fil = [['sin', 'Sin responder'], ['resp', 'Respondidas']];
+  const lista = Object.entries(st.preg).filter(([, v]) => v.estado === st.filtroPreg);
+  if (!st.preg[st.pregSel] || !lista.find(([k]) => k === st.pregSel)) st.pregSel = lista.length ? lista[0][0] : st.pregSel;
+  const q = st.preg[st.pregSel];
+  const tagEst = e => e === 'sin' ? `<span class="tag t-ambar">${I.falta}Sin responder</span>` : q.nolose ? `<span class="tag t-nosabe">${I.pregunta}Respondida: «No lo sé»</span>` : `<span class="tag t-ok">${I.tic}${q.por === 'javier' ? 'Respondió Javier' : 'Respondió ANTICIPA'}</span>`;
+  const hayHora = RE_HORA.test(q.txt);
+  const PICS = ['manos', 'comer', 'reloj', 'bano', 'lugar', 'mochila', 'autobus', 'ruido', 'dino', 'museo'];
+  return `${cabEvento('M-06')}
+  <div class="barra-tab chips">${fil.map(([k, t]) => `<button class="chip ${st.filtroPreg === k ? 'sel' : ''}" data-filtrop="${k}">${st.filtroPreg === k ? I.tic : ''}${t}<span class="num">${cuentaP(k)}</span></button>`).join('')}</div>
+  <div class="dos" style="grid-template-columns:340px minmax(0,1fr)">
+    <div class="col-lista">
+      ${lista.length ? lista.map(([k, v]) => `<button class="item ${st.pregSel === k ? 'sel' : ''}" data-preg="${k}">${picto(v.icono)}<div><b>${v.q}</b><span>${v.estado === 'resp' ? (v.por === 'javier' ? 'Javier' : 'ANTICIPA') + ' · ' : ''}${v.cuando}</span></div></button>`).join('') : `<div class="alerta a-ok"><span class="circ">${I.tic}</span><div><b>No hay preguntas aquí</b><span>Lucía tiene todas sus respuestas.</span></div></div>`}
+    </div>
+    ${q ? `<div class="panel panel-pad detalle">
+      <div style="display:flex;align-items:center;gap:12px">${tagEst(q.estado)}<span class="sec">${q.cuando} · Desde el paso «${q.paso}»</span></div>
+      <div class="det-cab">${picto(q.icono, 'var(--fondo)', 'picto-g')}<div class="preg-q">${q.q}</div></div>
+      <div class="campo"><label for="resp">${q.estado === 'resp' ? 'Respuesta que recibió Lucía' : 'Tu respuesta'}</label>
+        <textarea id="resp" class="entrada" data-resp placeholder="Escribe frases cortas. Una idea en cada frase.">${q.txt}</textarea>
+        <div id="hintHora">${hayHora ? `<div class="aviso-hora">${I.reloj}<span>Escribe la hora como la dice Lucía: <b>${horaFacil(...q.txt.match(RE_HORA).slice(1))}</b></span><button class="btn btn-sec btn-peq" data-facilitar>Cambiar</button></div>` : ''}</div></div>
+${q.dificil ? `<div class="dificil-m"><div class="extra-cab">${I.texto}Palabra difícil<span class="tag t-marca" style="margin-left:auto">Detectada por ANTICIPA</span></div>
+        <div class="dif-fila"><b class="pal">${q.dificil.palabra}</b>${st.editDif ? `<input class="entrada" data-explica value="${q.dificil.explica}"><button class="btn btn-pri btn-peq" data-guardardif>${I.tic}Guardar</button>` : `<span>${q.dificil.explica}</span><button class="btn btn-sec btn-peq" data-editdif>${I.lapiz}Editar</button>`}</div>
+        <span class="sec">Lucía puede tocar esta palabra para ver la explicación.</span></div>` : ''}
+      <div class="extras">
+        <div class="extra"><div class="extra-cab">${I.imagen}Pictograma<button class="interr ${q.picto ? 'on' : ''}" data-toggle="picto" aria-label="Añadir pictograma"></button></div>
+          ${q.picto ? `<div class="pictos-sel">${PICS.map(n => `<button class="${q.picto === n ? 'sel' : ''}" data-picto="${n}" aria-label="${n}">${I[n]}</button>`).join('')}</div>` : '<span class="sec">Opcional. Ayuda a entender la respuesta.</span>'}</div>
+        <div class="extra"><div class="extra-cab">${I.enlace}Enlace a la fuente<button class="interr ${q.enlace ? 'on' : ''}" data-toggle="enlace" aria-label="Añadir enlace"></button></div>
+          ${q.enlace ? `<input class="entrada" data-url value="${q.url}" placeholder="museo.es/visita">` : '<span class="sec">Opcional. Si lo pones, Lucía verá «Es verdad».</span>'}</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:auto">
+        ${q.estado === 'sin' ? `<button class="btn btn-sec" data-nolose>${I.pregunta}Responder «No lo sé»</button>` : ''}
+        <button class="btn btn-pri" data-responder ${q.txt.trim() ? '' : 'disabled'}>${q.estado === 'resp' ? `${I.lapiz}Guardar corrección` : `${I.enviar2}Guardar y avisar a Lucía`}</button></div>
+    </div>` : '<div></div>'}
+  </div>`;
+};
+
+P['M-07'] = () => {
+  const PS = pasosEv(), c = st.cambio; if (c.paso >= PS.length) c.paso = 0; const paso = PS[c.paso];
+  const horaCorta = paso.hora.replace(/^A las? /, '').replace(/ de la mañana| del mediodía| de la tarde/, '');
+  return `${cabEvento('M-07')}
+  <div class="asis una">
+    <div class="panel panel-pad asis-form" style="overflow:auto;gap:24px">
+      ${st.avisoEnviado ? `<div class="alerta a-ok"><span class="circ">${I.tic}</span><div><b>Aviso enviado a Lucía</b><span>Lo verá en Inicio y en su plan.</span></div></div>` : ''}
+      <div class="campo"><span class="etq">¿Qué paso cambia?</span>
+        <div class="pasos-sel" style="grid-template-columns:repeat(${PS.length},1fr)">${PS.map((p, i) => `<button class="ps ${c.paso === i ? 'sel' : ''}" data-pasoc="${i}">${picto(p.icono)}<b>${p.nombre}</b><span>${p.hora.replace(/^A las? /, '')}</span></button>`).join('')}</div></div>
+      <div class="fila-2">
+        <div class="campo"><span class="etq">Antes</span><div class="antes-caja">${picto(paso.icono, '#fff')}${paso.titulo}</div></div>
+        <div class="campo"><label for="nuevo">¿Qué hacemos ahora?</label>
+          <input id="nuevo" class="entrada" data-nuevo value="${c.nuevo}" placeholder="Escribe con palabras sencillas"></div></div>
+      <div class="campo"><label for="porque">¿Por qué cambia? <span style="font-weight:400;color:var(--texto-2)">(opcional)</span></label>
+        <input id="porque" class="entrada" data-porque value="${c.porque}" placeholder="Una frase corta"></div>
+    </div>
+  </div>
+  <div class="pie"><span></span><button class="btn btn-pri" data-enviaraviso ${c.nuevo.trim() ? '' : 'disabled'}>${I.enviar2}Enviar aviso a Lucía</button></div>`;
+};
+
+P['PER'] = () => {
+  const gente = [{ ini: 'L', nombre: 'Lucía', resumen: 'Texto con pictogramas · Respuestas cortas · Letra 26 px', link: 'https://claude.ai/artifact/Ws3DBsWoXUZRkidqWNUJG8' }];
+  return `${cabEvento('PER')}
+  <div class="barra-tab">
+    <label class="buscar">${S('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input class="entrada" placeholder="Buscar una persona" aria-label="Buscar una persona"></label>
+    <span style="flex:1"></span>
+    <button class="btn btn-sec btn-peq" data-toast="Aquí podrías añadir a otra persona al evento">${I.mas}Añadir persona</button>
+  </div>
+  <div class="lista-ev">
+    ${gente.map(p => `<div class="persona"><span class="avatar">${p.ini}</span><div><b>${p.nombre}</b><span class="sec">${p.resumen}</span></div>
+      <span class="acc"><a class="btn btn-ton btn-peq" href="lucia.html" style="text-decoration:none">${I.ojo}Ver su app</a>
+      <button class="btn btn-sec btn-peq" data-ir="M-08">${I.ajustes}Configurar perfil</button></span></div>`).join('')}
+  </div>`;
+};
+
+P['M-08'] = () => {
+  const pf = st.perfil;
+  const opciones = (clave, ops) => `<div class="opc-perfil ${ops.length === 2 ? 'dos' : ''}">${ops.map(([k, t, ej]) => `<button class="opc ${pf[clave] === k ? 'sel' : ''}" data-pfo="${clave}:${k}"><span class="t"><span class="radio"></span>${t}</span><span class="ej">${ej}</span></button>`).join('')}</div>`;
+  return `<div class="migas"><button data-ir="PER">${I.izq}Personas</button></div>
+  <div class="cab"><div>
+      <h1>Perfil de Lucía</h1><p>Cómo le llega la información en todos sus eventos.</p></div>
+    <div class="cab-acc"><button class="btn btn-pri" data-guardarperfil>${I.tic}Guardar perfil</button></div></div>
+  <div class="panel panel-pad perfil-caja">
+    <div class="preg-perfil"><h3>Formato de las respuestas</h3><p class="sec">Cómo se ordena lo que le contamos.</p>
+      ${opciones('formato', [['frase', 'Una frase', 'Volvemos en autobús a las 2 de la tarde.'], ['pasos', 'Paso a paso', '<ol><li>Cogemos el autobús.</li><li>Llegamos a las 2 de la tarde.</li></ol>']])}</div>
+    <div class="preg-perfil"><h3>Nivel de detalle</h3><p class="sec">Cuánta información le damos en cada respuesta.</p>
+      ${opciones('detalle', [['justo', 'Lo justo', 'Volvemos a las 2 de la tarde.'], ['explica', 'Con explicación', 'Volvemos a las 2 de la tarde. El autobús nos espera en la puerta del museo.']])}</div>
+    <div class="preg-perfil"><h3>Apoyos visuales</h3><p class="sec">Qué imagen acompaña al texto.</p>
+      ${opciones('apoyo', [['nada', 'Sin imágenes', 'Volvemos a las 2.'], ['pictos', 'Pictogramas', `${picto('autobus')}Volvemos a las 2.`], ['fotos', 'Fotos reales', `<span class="picto">${I.imagen}</span>Volvemos a las 2.`]])}</div>
+    <div class="preg-perfil"><h3>Tamaño de la letra</h3>
+      <div class="deslizador"><span style="font-size:16px">A</span><input type="range" min="22" max="34" step="2" value="${pf.letra}" data-letra aria-label="Tamaño de letra"><span style="font-size:26px">A</span><span class="val" id="valLetra">${pf.letra} px</span></div></div>
+    <div class="preg-perfil"><div class="fila-aj" style="padding:0;border:0"><div><b>Avisar el día antes</b><span>Le recordamos el plan la tarde anterior.</span></div><button class="interr ${pf.diaAntes ? 'on' : ''}" data-pf="diaAntes" aria-label="Avisar el día antes"></button></div></div>
+  </div>`;
+};
+
+/* ---------- pintar ---------- */
+const NOMBRES = { 'M-01': 'Inicio', 'M-02': 'Crear · Datos', 'M-03': 'Crear · Materiales', 'M-04': 'Crear · Lo que falta', 'M-05': 'Evento · Revisar', 'M-06': 'Evento · Preguntas', 'M-07': 'Evento · Cambio', 'PER': 'Evento · Personas', 'M-08': 'Perfil de Lucía' };
+function pintar() {
+  const el = $('#pantalla');
+  el.innerHTML = P[st.p]();
+  const pe = el.querySelector('.pestanas'), bt = el.querySelector('.pestanas + .barra-tab');
+  if (pe && bt) { const der = document.createElement('div'); der.className = 'pest-der'; der.append(...bt.childNodes); pe.append(der); bt.remove(); }
+  el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
+  el.scrollTop = 0;
+  pintarNav();
+  $('#indice').innerHTML = '<a class=\"dev-volver\" href=\"index.html\">← Cambiar de interfaz</a>' + Object.entries(NOMBRES).map(([k, n]) => `<button class="${st.p === k ? 'activo' : ''}" data-dev="${k}"><b>${k.startsWith('M-') ? k : 'Pestaña'}</b>${n}</button>`).join('');
+}
+
+/* ---------- interacción ---------- */
+function simularSubida() {
+  const nuevos = [
+    { nombre: 'Circular para familias.pdf', tipo: 'doc', ext: 'PDF · 2 páginas' },
+    { nombre: 'Programa del museo.pdf', tipo: 'doc', ext: 'PDF · 3 páginas' },
+    { nombre: 'Foto del autobús.jpg', tipo: 'imagen', ext: 'Imagen' } ];
+  if (!st.w.archivos.length) st.w.archivos.push(...nuevos);
+  else st.w.archivos.push({ nombre: `Documento ${st.w.archivos.length + 1}.pdf`, tipo: 'doc', ext: 'PDF · 1 página' });
+  pintar();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-subir],[data-cerrardlg]'); if (!b) return;
+  const d = b.dataset;
+  if (d.dev) return ir(d.dev);
+  if (d.nuevoEv !== undefined) { st.w = { nombre: '', tipo: 'Excursión', fecha: '', para: true, archivos: [], enlace: '', notas: '' }; return ir('M-02'); }
+  if (d.cerrardlg !== undefined || e.target.closest('[data-cerrardlg]')) { st.dlg = null; return pintar(); }
+  if (d.abrir) {
+    const ev = EVENTOS_M.find(x => x.id === d.abrir);
+    if (ev.g === 'term') { st.dlg = ev.id; return pintar(); }
+    if (ev.g === 'borr') { st.w = { nombre: ev.nombre, tipo: ev.tipo, fecha: ev.fecha, para: true, archivos: [], enlace: '', notas: '' }; return ir('M-02'); }
+    if (st.ev !== ev.id) { st.cambio = ev.id === 'museo' ? { paso: 4, nuevo: 'Sala de los minerales', porque: 'El taller está cerrado ese día.' } : { paso: 0, nuevo: '', porque: '' }; st.avisoEnviado = false; }
+    st.ev = ev.id; return ir('M-05');
+  }
+  if (d.ir) return ir(d.ir);
+  if (d.toast) return toast(d.toast);
+  if (d.tipo) { st.w.tipo = d.tipo; return pintar(); }
+  if (d.para !== undefined) { st.w.para = !st.w.para; return pintar(); }
+  if (d.subir !== undefined) return simularSubida();
+  if (d.enlace !== undefined) { if (!st.w.enlace) st.w.enlace = 'https://www.museo.es/visita'; st.w.archivos.push({ nombre: st.w.enlace.replace(/^https?:\/\//, ''), tipo: 'globo', ext: 'Enlace' }); st.w.enlace = ''; st.verEnlace = false; return pintar(); }
+  if (d.verenlace !== undefined) { st.verEnlace = !st.verEnlace; pintar(); const e = $('#enlace'); if (e) e.focus(); return; }
+  if (d.plegar !== undefined) { st.plegado = !st.plegado; return pintarNav(); }
+  if (d.cal !== undefined) { const s2 = $('#fechaSel'); try { s2.showPicker(); } catch (_) { s2.click(); } return; }
+  if (d.quitar) { st.w.archivos.splice(+d.quitar, 1); return pintar(); }
+  if (d.crear !== undefined) {
+    const ev = EVENTOS_M.find(x => x.id === 'museo'), f = entenderFecha(st.w.fecha);
+    if (st.w.nombre.trim()) ev.nombre = st.w.nombre.trim();
+    if (f) { const t = fechaTexto(f); ev.meta = t[0].toUpperCase() + t.slice(1); ev.dia = f.getDate(); ev.mes = MESES[f.getMonth()].slice(0, 3); }
+    st.ev = 'museo'; st.revSel = 'vuelta'; ir('M-05'); return toast(`«${ev.nombre}» creado. Revisa lo que falta.`);
+  }
+  if (d.rev) { st.revSel = d.rev; return pintar(); }
+  if (d.op) { st.rev[st.revSel].sel = +d.op; return pintar(); }
+  if (d.guardarrev !== undefined) {
+    const r = st.rev[st.revSel], nombre = r.titulo;
+    r.grupo = 'ok'; r.sub = r.ops[r.sel][0] + ' · Lo decidiste tú';
+    const fijo = r.lucia(r.sel); r.lucia = () => fijo;
+    pintar();
+    return toast(`«${nombre}» guardado. Lucía ya lo ve.`);
+  }
+  if (d.filtrop) { st.filtroPreg = d.filtrop; return pintar(); }
+  if (d.filtror) { st.filtroRev = d.filtror; return pintar(); }
+  if (d.preg) { st.pregSel = d.preg; st.editDif = false; return pintar(); }
+  if (d.editdif !== undefined) { st.editDif = true; pintar(); $('[data-explica]').focus(); return; }
+  if (d.guardardif !== undefined) { st.preg[st.pregSel].dificil.explica = $('[data-explica]').value; st.editDif = false; pintar(); return toast('Explicación guardada. Lucía ya la ve.'); }
+  const q = st.preg[st.pregSel];
+  if (d.toggle) { q.nolose = false; if (d.toggle === 'picto') q.picto = q.picto ? null : q.icono; else q.enlace = !q.enlace; return pintar(); }
+  if (d.picto) { q.picto = d.picto; return pintar(); }
+  if (d.facilitar !== undefined) { q.txt = facilitar(q.txt); q.txt = q.txt.charAt(0).toUpperCase() + q.txt.slice(1); return pintar(); }
+  if (d.nolose !== undefined) { q.estado = 'resp'; q.nolose = true; q.por = 'javier'; pintar(); return toast('Lucía verá «No lo sé» y podrá preguntarte'); }
+  if (d.responder !== undefined) { const corr = q.estado === 'resp'; q.estado = 'resp'; q.nolose = false; q.por = 'javier'; const t = q.q; pintar(); return toast(corr ? `Corregida: «${t}». Lucía ya ve la nueva respuesta.` : `Respuesta enviada: «${t}»`); }
+  if (d.pasoc) { st.cambio.paso = +d.pasoc; st.avisoEnviado = false; return pintar(); }
+  if (d.enviaraviso !== undefined) { st.avisoEnviado = true; pintar(); return toast('Aviso enviado a Lucía'); }
+  if (d.pfo) { const [k, v] = d.pfo.split(':'); st.perfil[k] = v; return pintar(); }
+  if (d.tabev) { st.tabEv = d.tabev; return pintar(); }
+  if (d.pf) { st.perfil[d.pf] = !st.perfil[d.pf]; return pintar(); }
+  if (d.guardarperfil !== undefined) return toast('Perfil guardado. Lucía lo verá así desde ahora.');
+});
+
+/* entradas de texto: actualizan la vista previa sin perder el foco */
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (d.buscarev !== undefined) {
+    const q = t.value.toLowerCase().trim(); let n = 0;
+    document.querySelectorAll('#listaEv .ev').forEach(b => { const ok = b.dataset.nombre.includes(q); b.hidden = !ok; n += ok; });
+    $('#sinRes').hidden = n > 0; return;
+  }
+  if (t.id === 'fechaSel') {
+    const [y, m, dd] = t.value.split('-'); if (!y) return;
+    st.w.fecha = `${dd}/${m}/${y}`; $('#fecha').value = st.w.fecha; $('#fechaErr').innerHTML = '';
+    $('#sig1').disabled = !(st.w.nombre.trim() && st.w.para); return;
+  }
+  if (d.w === 'fecha') {
+    t.value = formatearTecleo(t.value);
+    $('#fechaErr').innerHTML = t.value.length === 10 && !entenderFecha(t.value) ? `<span class="error-campo">${I.alerta}Esa fecha no existe</span>` : '';
+  }
+  if (d.w) {
+    st.w[d.w] = t.value;
+    if ($('#sig1')) $('#sig1').disabled = !(st.w.nombre.trim() && entenderFecha(st.w.fecha) && st.w.para);
+  }
+  const q = st.preg[st.pregSel];
+  if (d.resp !== undefined) {
+    q.txt = t.value; q.nolose = false;
+    const m = q.txt.match(RE_HORA);
+    $('#hintHora').innerHTML = m ? `<div class="aviso-hora">${I.reloj}<span>Escribe la hora como la dice Lucía: <b>${horaFacil(m[1], m[2])}</b></span><button class="btn btn-sec btn-peq" data-facilitar>Cambiar</button></div>` : '';
+    document.querySelector('[data-responder]').disabled = !q.txt.trim();
+  }
+  if (d.url !== undefined) { q.url = t.value; }
+  if (d.nuevo !== undefined) { st.cambio.nuevo = t.value; $('[data-enviaraviso]').disabled = !t.value.trim(); }
+  if (d.porque !== undefined) { st.cambio.porque = t.value; }
+  if (d.letra !== undefined) { st.perfil.letra = +t.value; $('#valLetra').textContent = t.value + ' px'; }
+});
+/* "porque" vacío → al salir del campo se repinta para quitar/poner la frase */
+
+/* arrastrar archivos de verdad también simula la lectura */
+document.addEventListener('dragover', e => { const d = e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.add('sobre'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest('#drop'); if (d) d.classList.remove('sobre'); });
+document.addEventListener('drop', e => { const d = e.target.closest('#drop'); if (d) { e.preventDefault(); simularSubida(); } });
+
+function escalar() {
+  const ind = $('#indice').offsetHeight + $('#autoria').offsetHeight + 40;
+  const k = Math.min((innerWidth - 24) / 1440, (innerHeight - ind - 24) / 900, 1);
+  const e = $('#escala'); e.style.transform = `scale(${k})`; e.style.width = 1440 * k + 'px'; e.style.height = 900 * k + 'px';
+}
+$('#logoIco').innerHTML = I.plan || I.casa;
+pintar(); escalar(); addEventListener('resize', escalar);
+const ini = location.hash.slice(1); if (NOMBRES[ini]) ir(ini);
+</script>
+</body>
+</html>
