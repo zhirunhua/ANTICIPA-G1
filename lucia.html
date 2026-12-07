@@ -408,6 +408,9 @@ html,body{height:100%}
 body{background:var(--fondo) !important;gap:0 !important}
 #indice,.autoria{display:none !important}
 #tableta{border-radius:0 !important;box-shadow:none !important}
+#escala{position:fixed;left:0;top:0;transform-origin:0 0}
+.plan-caja{width:100% !important}
+.plan-cab,.fila-plan{grid-template-columns:300px 1fr !important}
 </style>
 </head>
 <body>
@@ -718,7 +721,7 @@ function enviarChat(t) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && chat.abierto) cerrarChat(); if (e.key === 'Enter' && e.target.id === 'chat-input') enviarChat(e.target.value); });
 
 /* escala para que la tableta quepa en la ventana */
-function escalar() { const s = Math.min(innerWidth / 1280, innerHeight / 800); const e = $('#escala'); e.style.transform = `scale(${s})`; e.style.width = 1280 * s + 'px'; e.style.height = 800 * s + 'px'; }
+function escalar() { const s = innerHeight / 800, w = Math.max(innerWidth / s, 1024); const e = $('#escala'), t = $('#tableta'); e.style.transform = `scale(${s})`; e.style.width = w + 'px'; e.style.height = '800px'; t.style.width = w + 'px'; t.style.height = '800px'; }
 addEventListener('resize', escalar); escalar(); pintar();
 </script>
 </body>
