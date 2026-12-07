@@ -493,6 +493,15 @@ mark{background:var(--ahora);color:var(--texto);border-radius:4px;padding:0 3px;
 
 .dev-volver{display:inline-flex;align-items:center;gap:6px;background:#E9EEFA;color:#1C3A87;font:700 13px Arial,sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;margin-right:10px;align-self:center}
 .dev-volver:hover{background:#fff}
+.salir{display:flex;align-items:center;gap:14px;height:44px;padding:0 14px;margin-top:8px;border-radius:12px;font-size:17px;color:var(--texto-2);text-decoration:none}
+.salir:hover{background:var(--marca-suave);color:var(--marca)}
+
+/* versión final: pantalla completa, sin barra de pantallas */
+html,body{height:100%}
+body{background:var(--fondo) !important;gap:0 !important;display:block !important}
+#indice,.autoria{display:none !important}
+#escala{width:100vw !important;height:100vh !important;transform:none !important}
+#app{width:100% !important;height:100% !important;border-radius:0 !important;box-shadow:none !important}
 </style>
 </head>
 <body>
@@ -502,6 +511,7 @@ mark{background:var(--ahora);color:var(--texto);border-radius:4px;padding:0 3px;
       <div class="logo"><span class="logo-izq"><span class="logo-marca" id="logoIco"></span><span class="txt">ANTICIPA</span></span><button class="plegar" data-plegar aria-label="Plegar o desplegar el menú" aria-expanded="true"></button></div>
       <nav class="nav" id="nav"></nav>
       <div class="usuario"><span class="avatar" style="background:var(--marca-suave);color:var(--marca)">JR</span><div class="txt"><b>Javier Ruiz</b><span>Educador</span></div></div>
+      <a class="salir" href="index.html" title="Salir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span class="txt">Salir</span></a>
     </aside>
     <main id="principal"><button id="abrirMenu" data-plegar aria-label="Mostrar el menú"></button>
       <div id="pantalla"></div>

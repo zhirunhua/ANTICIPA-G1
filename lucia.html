@@ -402,6 +402,12 @@ svg{flex:none}
 
 .dev-volver{display:inline-flex;align-items:center;gap:6px;background:#E9EEFA;color:#1C3A87;font:700 13px Arial,sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;margin-right:10px;align-self:center}
 .dev-volver:hover{background:#fff}
+
+/* versión final: pantalla completa, sin barra de pantallas */
+html,body{height:100%}
+body{background:var(--fondo) !important;gap:0 !important}
+#indice,.autoria{display:none !important}
+#tableta{border-radius:0 !important;box-shadow:none !important}
 </style>
 </head>
 <body>
@@ -511,7 +517,7 @@ const pg = (k, cls = 'pg') => `<span class="${cls}">${I[k].replace('width="24" h
 const P = {};
 P['P-09'] = () => {
   const ev = EVENTOS[st.evento];
-  return `${cabecera('Hola, Lucía', 'Martes 15 de diciembre', false, false)}
+  return `${cabecera('Hola, Lucía', 'Martes 15 de diciembre', false, false, { derecha: `<a class="btn btn-sec" href="index.html" style="text-decoration:none;height:52px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>Salir</a>` })}
   <section class="panel ini-evento">
     <button class="flecha-lado" data-accion="ev-ant" aria-label="Actividad anterior" ${st.evento === 0 ? 'disabled' : ''}>${I.izq}</button>
     <div class="ini-foto">${ev.foto ? MUSEO_SVG : `<div class="ilus" style="background:${ev.fondo}">${I[ev.icono].replace('width="24" height="24"', 'class="grande"')}${ARA(ev.icono)}</div>`}</div>
@@ -712,7 +718,7 @@ function enviarChat(t) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && chat.abierto) cerrarChat(); if (e.key === 'Enter' && e.target.id === 'chat-input') enviarChat(e.target.value); });
 
 /* escala para que la tableta quepa en la ventana */
-function escalar() { const s = Math.min((innerWidth - 32) / 1280, (innerHeight - 92) / 800, 1); const e = $('#escala'); e.style.transform = `scale(${s})`; e.style.width = 1280 * s + 'px'; e.style.height = 800 * s + 'px'; }
+function escalar() { const s = Math.min(innerWidth / 1280, innerHeight / 800); const e = $('#escala'); e.style.transform = `scale(${s})`; e.style.width = 1280 * s + 'px'; e.style.height = 800 * s + 'px'; }
 addEventListener('resize', escalar); escalar(); pintar();
 </script>
 </body>
